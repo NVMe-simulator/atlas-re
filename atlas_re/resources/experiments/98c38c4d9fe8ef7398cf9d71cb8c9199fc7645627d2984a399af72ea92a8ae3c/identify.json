@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "source_sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+  "module_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72",
+  "entry": "0x80025a58",
+  "end": "0x80025a76",
+  "code_sha256": "d597a3d99558faabb779db972ec70fc2395bed3ddc78eb7162f1dedadd17d2ea",
+  "memory": {
+    "0x40000078": "a5a5a5a5",
+    "0x400000c8": "a5a5a5a5"
+  },
+  "cases": [
+    {
+      "name": "identify-0x0",
+      "registers": {
+        "r2": "0x0"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "00000000",
+          "0x400000c8": "00000000"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "00000000"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "00000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0x1",
+      "registers": {
+        "r2": "0x1"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "01000000",
+          "0x400000c8": "01000000"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "01000000"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "01000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0xffffffe",
+      "registers": {
+        "r2": "0xffffffe"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "feffff0f",
+          "0x400000c8": "feffff0f"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "feffff0f"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "feffff0f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0xfffffff",
+      "registers": {
+        "r2": "0xfffffff"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "ffffff0f",
+          "0x400000c8": "ffffff0f"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "ffffff0f"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "ffffff0f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0x10000000",
+      "registers": {
+        "r2": "0x10000000"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "ffffff0f",
+          "0x400000c8": "00000010"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "00000010"
+          },
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "ffffff0f"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "00000010"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0x80000000",
+      "registers": {
+        "r2": "0x80000000"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "ffffff0f",
+          "0x400000c8": "00000080"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "00000080"
+          },
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "ffffff0f"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "00000080"
+          }
+        ]
+      }
+    },
+    {
+      "name": "identify-0xffffffff",
+      "registers": {
+        "r2": "0xffffffff"
+      },
+      "expect": {
+        "memory": {
+          "0x40000078": "ffffff0f",
+          "0x400000c8": "ffffffff"
+        },
+        "events": [
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "ffffffff"
+          },
+          {
+            "op": "write",
+            "address": "0x40000078",
+            "hex": "ffffff0f"
+          },
+          {
+            "op": "write",
+            "address": "0x400000c8",
+            "hex": "ffffffff"
+          }
+        ]
+      }
+    }
+  ],
+  "max_steps": 8
+}

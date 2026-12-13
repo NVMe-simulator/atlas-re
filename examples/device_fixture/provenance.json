@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "frozen_schema_version": 2,
+  "source_sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+  "report_contract": 2,
+  "load_map": {
+    "m000": {
+      "language": "ARM:LE:32:v8",
+      "entry_points": [
+        4096
+      ],
+      "isa_mode": "default",
+      "regions": [
+        {
+          "file_offset": 4096,
+          "file_size": 8,
+          "va": 4096,
+          "memory_size": 8,
+          "kind": "unknown",
+          "permissions": "rx"
+        }
+      ]
+    }
+  },
+  "load_map_sha256": "374f788a75308f4cf8685b7722e5cc260923542c1ea211c4a65b18ff98b160ab",
+  "modules": {
+    "m000": {
+      "sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+      "size": 4104,
+      "language": "ARM:LE:32:v8",
+      "base": 4096,
+      "endian": "little",
+      "load_status": "header_defined",
+      "regions": [
+        {
+          "start": 4096,
+          "end": 4104,
+          "space": "ram",
+          "name": "segment_0",
+          "initialized": true,
+          "read": true,
+          "write": false,
+          "execute": true,
+          "kind": "unknown"
+        },
+        {
+          "start": 0,
+          "end": 52,
+          "space": "_elfHeader",
+          "name": "_elfHeader",
+          "initialized": true,
+          "read": false,
+          "write": false,
+          "execute": false,
+          "kind": "unknown"
+        },
+        {
+          "start": 0,
+          "end": 32,
+          "space": "_elfProgramHeaders",
+          "name": "_elfProgramHeaders",
+          "initialized": true,
+          "read": false,
+          "write": false,
+          "execute": false,
+          "kind": "unknown"
+        }
+      ],
+      "backed": [
+        {
+          "start": 4096,
+          "end": 4104,
+          "file_offset": 4096,
+          "sha256": "007f34a6c3441b0240da53f253e513b959105da2d8803255e1856aa48f48db47"
+        }
+      ],
+      "functions": {
+        "0x1000": {
+          "name": "entry",
+          "aliases": [],
+          "ranges": [
+            [
+              4096,
+              4104
+            ]
+          ]
+        }
+      },
+      "references": [],
+      "data_objects": [
+        {
+          "start": 0,
+          "end": 52,
+          "type": "Elf32_Ehdr",
+          "space": "_elfHeader"
+        },
+        {
+          "start": 0,
+          "end": 32,
+          "type": "Elf32_Phdr[1]",
+          "space": "_elfProgramHeaders"
+        }
+      ],
+      "static_data": {
+        "address_space": "ram",
+        "path": null,
+        "size": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "spans": [],
+        "gaps": [
+          {
+            "space": "_elfHeader",
+            "start": 0,
+            "end": 52,
+            "reason": "space_without_file_map"
+          },
+          {
+            "space": "_elfProgramHeaders",
+            "start": 0,
+            "end": 32,
+            "reason": "space_without_file_map"
+          }
+        ]
+      },
+      "inventory_asm_gaps": {},
+      "data_windows": []
+    }
+  },
+  "evidence": {
+    "m000_fn_1000.asm": {
+      "module": "m000",
+      "address": "0x1000",
+      "sha256": "5f5b69faa36482a8609e31654fc8dbf4e0a1f2b816d3f64c3f62bb439fa3067c",
+      "lines": 3,
+      "inspection": "inventory",
+      "directory": "catalog"
+    },
+    "m000_fn_1000.c": {
+      "module": "m000",
+      "address": "0x1000",
+      "sha256": "ed3cfbb60f9be535a4531b174e3127fd2ce9014c53f318b670dfeda841df97f4",
+      "lines": 8,
+      "decompiled": true,
+      "inspection": "inventory",
+      "directory": "catalog"
+    }
+  },
+  "counts": {
+    "recognized_functions": 1,
+    "archived_functions": 1,
+    "inspected_functions_with_files": 0,
+    "inventory_only_functions": 1,
+    "cited_functions": 0,
+    "archived_files": 2,
+    "cited_files": 0
+  },
+  "inventory_asm_version": 1,
+  "static_data_version": 1,
+  "static_inventory": true,
+  "artifact_coverage_version": 2,
+  "artifacts": [
+    {
+      "id": "m000",
+      "parent": null,
+      "name": "fixture.elf",
+      "size": 4104,
+      "sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+      "method": "input",
+      "role": "unknown",
+      "status": "mapped",
+      "location": {
+        "kind": "input"
+      },
+      "entropy": 0.09523
+    }
+  ]
+}

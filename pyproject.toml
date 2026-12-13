@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atlas-re"
+version = "0.7.0"
+description = "Recover and validate SSD simulator operations from firmware files with Ghidra"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = ["cryptography>=47", "PyYAML>=6,<7", "pycparser>=3,<4", "pyelftools>=0.31", "capstone>=5,<6", "pefile>=2023.2.7", "lz4>=4,<5", "backports.zstd>=1,<2; python_version < '3.14'"]
+
+[project.optional-dependencies]
+test = ["jsonschema>=4.18,<5"]
+replay = ["unicorn==2.1.4"]
+ghidra = ["pyghidra==3.2.0", "JPype1==1.5.2", "mcp>=1.12,<2"]
+
+[project.scripts]
+atlas-re = "atlas_re.run:main"
+atlas-re-validate = "atlas_re.validator:main"
+
+[tool.setuptools.package-data]
+atlas_re = ["replays/*.json", "resources/*.json", "resources/*.md", "resources/*.yaml", "resources/experiments/*/*.json", "resources/templates/*.md"]
+
+[tool.setuptools.packages.find]
+include = ["atlas_re*"]
+namespaces = false

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "source_sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+  "module_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72",
+  "code_sha256": "cda2e6c6dc2996c0fc3d2a0ce65f0ac9bdd6b09484e33bb2e94f4a0601e6cd4c",
+  "entry": "0x9d8c",
+  "end": "0x9d9a",
+  "isa_mode": "default",
+  "max_steps": 24,
+  "cases": [
+    {
+      "name": "value-0",
+      "registers": {
+        "r0": 0
+      },
+      "expect": {
+        "registers": {
+          "r0": 1
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "value-157",
+      "registers": {
+        "r0": 157
+      },
+      "expect": {
+        "registers": {
+          "r0": 158
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "value-158",
+      "registers": {
+        "r0": 158
+      },
+      "expect": {
+        "registers": {
+          "r0": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "value-159",
+      "registers": {
+        "r0": 159
+      },
+      "expect": {
+        "registers": {
+          "r0": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "value-255",
+      "registers": {
+        "r0": 255
+      },
+      "expect": {
+        "registers": {
+          "r0": 0
+        },
+        "events": []
+      }
+    },
+    {
+      "name": "value-4294967294",
+      "registers": {
+        "r0": 4294967294
+      },
+      "expect": {
+        "registers": {
+          "r0": 255
+        },
+        "events": []
+      }
+    }
+  ]
+}

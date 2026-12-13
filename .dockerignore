@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!atlas_re
+!atlas_re/**
+**/__pycache__
+!scripts/
+!scripts/container-cli
+!scripts/install-arc
+
+!README.md
+!LICENSE

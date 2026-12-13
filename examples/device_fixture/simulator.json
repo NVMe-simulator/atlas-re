@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "mode": "static",
+  "source_sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+  "dossier_status": "STATIC_ONLY",
+  "coverage": {
+    "opaque": [],
+    "mapped": [
+      "m000"
+    ],
+    "unselected": [],
+    "unresolved_packages": [],
+    "unplaced": [],
+    "functions": {
+      "recognized_functions": 1,
+      "archived_functions": 1,
+      "inspected_functions_with_files": 0,
+      "inventory_only_functions": 1,
+      "cited_functions": 0,
+      "archived_files": 2,
+      "cited_files": 0
+    },
+    "decompiled_functions": 1,
+    "static_data": {
+      "objects": 2,
+      "archived_bytes": 0,
+      "unbacked_spans": 2
+    },
+    "artifacts": [
+      {
+        "id": "m000",
+        "parent": null,
+        "name": "fixture.elf",
+        "size": 4104,
+        "sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+        "method": "input",
+        "role": "unknown",
+        "status": "mapped",
+        "location": {
+          "kind": "input"
+        },
+        "entropy": 0.09523
+      }
+    ],
+    "targets": [],
+    "external_payloads": [],
+    "code_scope": {},
+    "unidentified": [],
+    "extraction_issues": {}
+  },
+  "modules": {
+    "m000": {
+      "sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+      "file_size": 4104,
+      "mapped_file_bytes": 8,
+      "language": "ARM:LE:32:v8",
+      "endian": "little",
+      "base": 4096,
+      "load_status": "header_defined",
+      "entry_points": [
+        4096
+      ],
+      "backed": [
+        {
+          "va": 4096,
+          "size": 8,
+          "file_offset": 4096
+        }
+      ],
+      "functions": 1,
+      "asm_files": 1,
+      "decompiled_functions": 1
+    }
+  },
+  "sections": [],
+  "observations": [],
+  "constants": "constants.yaml",
+  "structs": "structs.h",
+  "unknowns": "unknowns.md",
+  "sha256": {
+    "README.md": "3bd1019f18db8f924e97da2a144f41a2b862311a42c3340e33031c30c9319a84",
+    "catalog/m000_fn_1000.asm": "5f5b69faa36482a8609e31654fc8dbf4e0a1f2b816d3f64c3f62bb439fa3067c",
+    "catalog/m000_fn_1000.c": "ed3cfbb60f9be535a4531b174e3127fd2ce9014c53f318b670dfeda841df97f4",
+    "constants.yaml": "2a3d0c6838cd266c09c318353d930ea2f976c45cef37c4a6c9c7751ce0b5107d",
+    "other.md": "dc2b171102515b96b31ca5986d76fd23380c3bf59ed9c120ae4e196551f5ffdc",
+    "provenance.json": "3e564f218b92bfd18b15a2af82b8be805c1efcf3e8686ff2f62e489bffb7003a",
+    "structs.h": "ffac83f1b20f04fe495f4baff572b93d7165350a75f84eb7149e40bb1a3d85bf",
+    "subsystems/ftl_mapping.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/gc.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/host_and_cache.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/rain.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/reliability.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/scheduling.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/slc_cache.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "subsystems/wear_leveling.md": "6f5b8f641f82978d3627ee66debe561ca3a2a70c6b679e062c5fa7a4cde63961",
+    "unknowns.md": "b9e39f1bfe57f56469529c19437fc8a58a3b2b64c4924a391d23ccdf9110288e"
+  },
+  "provenance": "provenance.json"
+}

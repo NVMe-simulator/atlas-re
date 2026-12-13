@@ -1,0 +1,41 @@
+"""Two relocations of a small A32 program and independent corruption checks."""
+import struct
+import unittest
+
+from atlas_re.decoders import builtins
+
+
+def example(base):
+    data = bytearray(0x280)
+    magic = b'ATLAS_RAW_$name\0'
+    data[:len(magic)] = magic
+    struct.pack_into('<4I', data, 0x40, base+0x80, base+0x100, base+0x180, base+0x200)
+    for pos in (0x80, 0x100):
+        struct.pack_into('<6I', data, pos, 0xe92d4010, 0xe1a04000, 0xeb00001c, 0xeb00003b, 0xe0800004, 0xe8bd8010)
+    for pos in (0x180, 0x200):
+        struct.pack_into('<4I', data, pos, 0xe2800001, 0xe20000ff, 0xe1a00080, 0xe12fff1e)
+    return bytes(data)
+
+
+class RawReaderTests(unittest.TestCase):
+    def test_map_depends_on_actual_pointers(self):
+        for base in (0x3c000, 0x81000000):
+            data = example(base)
+            layout = builtins().identify(data)
+            self.assertEqual(layout.container, '$name')
+            bank, = layout.banks
+            self.assertEqual((bank.offset, bank.size), (0, len(data)))
+            candidate = bank.candidate
+            self.assertEqual(candidate['base'], base)
+            self.assertEqual(candidate['entry'], base+0x80)
+            self.assertEqual(candidate['pointer_targets'], [base+0x80, base+0x100, base+0x180, base+0x200])
+            self.assertEqual(candidate['regions'][0]['permissions'], 'r')
+
+    def test_foreign_input_or_damaged_program(self):
+        self.assertIsNone(builtins().identify(b'unrelated data'))
+        data = example(0x3c000)
+        for pos in (0x40, 0x4c, 0x80, 0x88, 0x10c, 0x18c):
+            with self.subTest(pos=pos), self.assertRaises(ValueError):
+                builtins().identify(data[:pos]+bytes([data[pos] ^ 1])+data[pos+1:])
+        with self.assertRaises(ValueError):
+            builtins().identify(data[:-1])

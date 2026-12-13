@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas RE archived instruction experiments v1",
+  "oneOf": [
+    {"$ref": "#/$defs/spec"},
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "experiments"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "experiments": {
+          "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/spec"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "number": {
+      "oneOf": [
+        {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        {"type": "string", "pattern": "^(0x[0-9a-fA-F]{1,16}|[0-9]{1,20})$"}
+      ]
+    },
+    "register": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z_0-9]{0,30}$"},
+    "hex": {"type": "string", "pattern": "^([a-fA-F0-9]{2}){1,4096}$"},
+    "registers": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/register"},
+      "additionalProperties": {"$ref": "#/$defs/number"}
+    },
+    "memory": {
+      "type": "object", "maxProperties": 64,
+      "propertyNames": {"$ref": "#/$defs/number"},
+      "additionalProperties": {"$ref": "#/$defs/hex"}
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["op", "address", "hex"],
+      "properties": {
+        "op": {"enum": ["read", "write"]},
+        "address": {"$ref": "#/$defs/number"},
+        "hex": {"$ref": "#/$defs/hex"}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "\\S"},
+        "registers": {"$ref": "#/$defs/registers"},
+        "memory": {"$ref": "#/$defs/memory"},
+        "expect": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "registers": {"$ref": "#/$defs/registers"},
+            "memory": {"$ref": "#/$defs/memory"},
+            "events": {"type": "array", "maxItems": 4096, "items": {"$ref": "#/$defs/event"}}
+          }
+        }
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "source_sha256", "module_sha256", "code_sha256", "entry", "end", "cases"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "source_sha256": {"$ref": "#/$defs/hash"},
+        "module_sha256": {"$ref": "#/$defs/hash"},
+        "code_sha256": {"$ref": "#/$defs/hash"},
+        "module": {"type": "string", "pattern": "^m[0-9]+$"},
+        "entry": {"$ref": "#/$defs/number"},
+        "end": {"$ref": "#/$defs/number"},
+        "isa_mode": {"enum": ["default", "thumb"]},
+        "max_steps": {"type": "integer", "minimum": 1, "maximum": 1024},
+        "registers": {"$ref": "#/$defs/registers"},
+        "memory": {"$ref": "#/$defs/memory"},
+        "watch": {
+          "type": "array", "uniqueItems": true, "maxItems": 64,
+          "items": {"$ref": "#/$defs/register"}
+        },
+        "helpers": {
+          "type": "array", "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["entry", "end", "code_sha256"],
+            "properties": {
+              "entry": {"$ref": "#/$defs/number"},
+              "end": {"$ref": "#/$defs/number"},
+              "code_sha256": {"$ref": "#/$defs/hash"},
+              "module_sha256": {"$ref": "#/$defs/hash"},
+              "module": {"type": "string", "pattern": "^m[0-9]+$"},
+              "tables": {"$ref": "#/$defs/spec/properties/tables"}
+            },
+            "dependentRequired": {"module": ["module_sha256"]}
+          }
+        },
+        "table_sources": {
+          "type": "array", "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["module_sha256", "tables"],
+            "properties": {
+              "module_sha256": {"$ref": "#/$defs/hash"},
+              "module": {"type": "string", "pattern": "^m[0-9]+$"},
+              "tables": {"$ref": "#/$defs/spec/properties/tables", "minProperties": 1}
+            }
+          }
+        },
+        "tables": {
+          "type": "object", "maxProperties": 64,
+          "propertyNames": {"$ref": "#/$defs/number"},
+          "additionalProperties": {"$ref": "#/$defs/number"}
+        },
+        "cases": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/case"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[agents]
+max_depth = 1
+
+[mcp_servers.atlas_rw]
+command = "docker"
+args = ["compose", "run", "--rm", "-T", "bridge", "python", "-m", "atlas_re.mcp_bridge", "--state", ".atlas-re/current"]
+startup_timeout_sec = 120
+
+[mcp_servers.atlas_ro]
+command = "docker"
+args = ["compose", "run", "--rm", "-T", "bridge", "python", "-m", "atlas_re.mcp_bridge", "--state", ".atlas-re/current", "--readonly"]
+startup_timeout_sec = 120
+
+[mcp_servers.atlas_loader]
+command = "docker"
+args = ["compose", "run", "--rm", "-T", "bridge", "python", "-m", "atlas_re.mcp_bridge", "--loader-proxy"]
+startup_timeout_sec = 120

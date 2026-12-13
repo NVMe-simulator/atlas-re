@@ -1,0 +1,32 @@
+name: Check public checkout
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y p7zip-full
+      - run: python -m pip install '.[ghidra,replay,test]'
+      - run: python scripts/sync.py --check
+      - run: python scripts/check_public_tree.py
+      - run: python -m unittest discover -s tests
+      - run: atlas-re decoders
+      - run: atlas-re inspect examples/fixture.elf --summary
+      - run: atlas-re validate examples/device_fixture
+      - run: python -I examples/read_dossier.py examples/device_fixture --address m000 0x1000
+      - run: python -I examples/maxio-service-window/run.py > /tmp/observed.json
+      - run: cmp /tmp/observed.json examples/maxio-service-window/expected.json
+  ghidra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t atlas-ci .
+      - run: ATLAS_IMAGE=atlas-ci python3 -S run.py check
+      - run: docker run --rm --network none -v "$PWD:/repo:ro" atlas-ci atlas-re scan examples/fixture.elf --out /tmp/fixture --require-code --decompile all

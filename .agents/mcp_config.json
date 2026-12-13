@@ -1,0 +1,49 @@
+{
+  "mcpServers": {
+    "atlas_rw": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "run",
+        "--rm",
+        "-T",
+        "bridge",
+        "python",
+        "-m",
+        "atlas_re.mcp_bridge",
+        "--state",
+        ".atlas-re/current"
+      ]
+    },
+    "atlas_ro": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "run",
+        "--rm",
+        "-T",
+        "bridge",
+        "python",
+        "-m",
+        "atlas_re.mcp_bridge",
+        "--state",
+        ".atlas-re/current",
+        "--readonly"
+      ]
+    },
+    "atlas_loader": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "run",
+        "--rm",
+        "-T",
+        "bridge",
+        "python",
+        "-m",
+        "atlas_re.mcp_bridge",
+        "--loader-proxy"
+      ]
+    }
+  }
+}

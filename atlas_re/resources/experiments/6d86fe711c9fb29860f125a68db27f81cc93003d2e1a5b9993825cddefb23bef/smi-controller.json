@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "source_sha256": "6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef",
+  "module_sha256": "7db2dfbeaa7994ceb4bf683845fe2a941bf10f862eb69bbc4f7fd18c39e2cd7a",
+  "entry": "0x138be",
+  "end": "0x138d6",
+  "code_sha256": "28573395d24554e58e9281f036374ad486c926b7b99a7ed85e194fc75e1eab9c",
+  "isa_mode": "thumb",
+  "max_steps": 24,
+  "registers": {
+    "NG": 0,
+    "ZR": 0,
+    "CY": 0,
+    "OV": 0,
+    "r5": 271077046,
+    "r11": 271076352,
+    "r9": 3149824
+  },
+  "memory": {
+    "0x3011fc": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  "cases": [
+    {
+      "name": "fields-0",
+      "memory": {
+        "0x10284e80": "0000",
+        "0x10284ed5": "08",
+        "0x10284ed8": "0700"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644070008000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-1",
+      "memory": {
+        "0x10284e80": "0800",
+        "0x10284ed5": "08",
+        "0x10284ed8": "ffff"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644ffff08000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-2",
+      "memory": {
+        "0x10284e80": "1000",
+        "0x10284ed5": "00",
+        "0x10284ed8": "0000"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644000000000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-3",
+      "memory": {
+        "0x10284e80": "ffff",
+        "0x10284ed5": "ff",
+        "0x10284ed8": "0100"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a566440100ff000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-4",
+      "memory": {
+        "0x10284e80": "0800",
+        "0x10284ed5": "00",
+        "0x10284ed8": "0008"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644000800000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-5",
+      "memory": {
+        "0x10284e80": "0700",
+        "0x10284ed5": "20",
+        "0x10284ed8": "0100"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644010020000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-6",
+      "memory": {
+        "0x10284e80": "0900",
+        "0x10284ed5": "02",
+        "0x10284ed8": "2f00"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a566442f0002000000a5a5a5a5"
+        }
+      }
+    },
+    {
+      "name": "fields-7",
+      "memory": {
+        "0x10284e80": "0000",
+        "0x10284ed5": "01",
+        "0x10284ed8": "8000"
+      },
+      "expect": {
+        "memory": {
+          "0x3011fc": "a5a5a5a56644800001000000a5a5a5a5"
+        }
+      }
+    }
+  ]
+}

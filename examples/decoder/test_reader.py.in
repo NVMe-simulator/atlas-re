@@ -1,0 +1,40 @@
+"""Minimal release and corruption cases for $name. No firmware files needed."""
+from hashlib import sha256
+import struct
+import unittest
+
+from atlas_re.common import IntegrityError
+from atlas_re.decoders import builtins$imports
+
+
+PAYLOAD = b'example extent' * 8
+
+
+def example(revision):
+    return (b'ATLAS_EXAMPLE_$name\0' + struct.pack('<II', revision, len(PAYLOAD))
+            + sha256(PAYLOAD).digest() + PAYLOAD)
+
+
+class ReaderTests(unittest.TestCase):
+    def identify(self, data):
+        return builtins().identify(data$argument)
+
+    def test_release_extents(self):
+        for revision in (1, 2):
+            data = example(revision)
+            layout = self.identify(data)
+            self.assertEqual(layout.container, '$name')
+            bank, = layout.banks
+            self.assertEqual((bank.offset, bank.size), (len(data) - len(PAYLOAD), len(PAYLOAD)))
+            self.assertEqual(data[bank.offset:bank.offset + bank.size], PAYLOAD)
+            self.assertTrue(bank.autodetect)
+
+    def test_unrelated_or_damaged_input(self):
+        data = example(1)
+        self.assertIsNone(self.identify(b'unrelated file'))
+        for invalid in (example(99), data[:-1], data + b'!'):
+            with self.assertRaises(ValueError):
+                self.identify(invalid)
+        with self.assertRaises(IntegrityError):
+            self.identify(data[:-1] + bytes([data[-1] ^ 1]))
+$extra

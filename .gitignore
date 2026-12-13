@@ -1,0 +1,42 @@
+# Local sessions, analysis inputs, downloads and user configuration
+/.atlas-re/
+/.atlas-re-runs/
+/inputs/
+/downloads/
+/private/
+/releases/
+*.iso
+*.cab
+*.enc
+*.fluf
+*.gpr
+*.rep/
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+.opencode/node_modules/
+.opencode/.gitignore
+.opencode/package.json
+.opencode/package-lock.json
+.opencode/bun.lock
+
+# Python builds and test runners
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.coverage
+*.log
+
+# Generated dossiers and batch results are local.
+/devices/
+/atlas-results/
+
+# Local worker output
+/tests/evidence/

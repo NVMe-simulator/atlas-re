@@ -1,0 +1,973 @@
+{
+  "schema_version": 1,
+  "source_sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+  "module_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72",
+  "code_sha256": "5485d962f2a7c589341f394f2c0aded0ad87acdc0c6be627a9dad8fa92272279",
+  "entry": "0x80053f42",
+  "end": "0x80053ff0",
+  "max_steps": 256,
+  "registers": {
+    "r16": "0x10001108",
+    "r22": "0x100008b9",
+    "r14": "0xffff",
+    "r15": "0xffffffff",
+    "sp": "0x11000000",
+    "fp": "0x5500ff11"
+  },
+  "memory": {
+    "0x10001108": "00",
+    "0x100008b9": "01",
+    "0x10000d08": "00003000",
+    "0x300000": "0100",
+    "0x801cc440": "000000000500000005000000ffffffff00000080ffffff7f09000000060000000000000009000000",
+    "0x10fffffc": "00000000"
+  },
+  "tables": {
+    "0x800220a0": 8
+  },
+  "cases": [
+    {
+      "name": "ordinary-empty-mask0000-active0",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-empty-mask0000-active1",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-empty-mask0002-active0",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-empty-mask0002-active1",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-empty-mask0016-active0",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-empty-mask0016-active1",
+      "memory": {
+        "0x1000088e": "ffff",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0000-active1",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0002-active0",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0016-active0",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-012-mask0016-active1",
+      "memory": {
+        "0x1000088e": "0000",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "01000200ffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0000-active1",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0002-active0",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0016-active0",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-210-mask0016-active1",
+      "memory": {
+        "0x1000088e": "0200",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffff00000100ffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0000-active1",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0002-active0",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0016-active0",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-3-mask0016-active1",
+      "memory": {
+        "0x1000088e": "0300",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0000-active1",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0002-active0",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0016-active0",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-45-mask0016-active1",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffff0500ffffffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0000-active1",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0002-active0",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0016-active0",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "00000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-54-mask0016-active1",
+      "memory": {
+        "0x1000088e": "0500",
+        "0x100008b0": "01000000",
+        "0x801b9800": "1600",
+        "0x801dcc40": "ffffffffffffffffffff0400ffffffffffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 5,
+          "r15": 2147483647,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-789-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0700",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801dcc40": "ffffffffffffffffffffffffffff08000900ffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 8,
+          "r15": 0,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-789-mask0100-active0",
+      "memory": {
+        "0x1000088e": "0700",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0001",
+        "0x801dcc40": "ffffffffffffffffffffffffffff08000900ffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 7,
+          "r15": 6,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-87-mask0180-active1",
+      "memory": {
+        "0x1000088e": "0800",
+        "0x100008b0": "01000000",
+        "0x801b9800": "8001",
+        "0x801dcc40": "ffffffffffffffffffffffffffffffff0700ffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "ordinary-178-mask0102-active1",
+      "memory": {
+        "0x1000088e": "0100",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0201",
+        "0x801dcc40": "ffff0700ffffffffffffffffffff0800ffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "02"
+        }
+      }
+    },
+    {
+      "name": "alternate-41023-mask0000-active0",
+      "memory": {
+        "0x1000088e": "0400",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0000",
+        "0x801c8440": "020000000300ffff0100ffffffffffffffffffff",
+        "0x10001108": "01",
+        "0x100008b9": "00",
+        "0x10000038": "0200"
+      },
+      "expect": {
+        "registers": {
+          "r14": 2,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "01"
+        }
+      }
+    },
+    {
+      "name": "alternate-718-mask0100-active1",
+      "memory": {
+        "0x1000088e": "0700",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0001",
+        "0x801c8440": "ffff0800ffffffffffffffffffff0100ffffffff",
+        "0x10001108": "01",
+        "0x100008b9": "00",
+        "0x10000038": "0200"
+      },
+      "expect": {
+        "registers": {
+          "r14": 7,
+          "r15": 6,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "01"
+        }
+      }
+    },
+    {
+      "name": "alternate-12-mask0002-active1",
+      "memory": {
+        "0x1000088e": "0100",
+        "0x100008b0": "01000000",
+        "0x801b9800": "0200",
+        "0x801c8440": "ffff0200ffffffffffffffffffffffffffffffff",
+        "0x10001108": "01",
+        "0x100008b9": "00",
+        "0x10000038": "0200"
+      },
+      "expect": {
+        "registers": {
+          "r14": 1,
+          "r15": 5,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "01"
+        }
+      }
+    },
+    {
+      "name": "alternate-9018-mask0300-active0",
+      "memory": {
+        "0x1000088e": "0900",
+        "0x100008b0": "00000000",
+        "0x801b9800": "0003",
+        "0x801c8440": "01000800ffffffffffffffffffffffffffff0000",
+        "0x10001108": "01",
+        "0x100008b9": "00",
+        "0x10000038": "0200"
+      },
+      "expect": {
+        "registers": {
+          "r14": 65535,
+          "r15": 4294967295,
+          "r17": 65535,
+          "sp": "0x11000000",
+          "fp": "0x5500ff11"
+        },
+        "memory": {
+          "0x100008b9": "01"
+        }
+      }
+    }
+  ],
+  "helpers": [
+    {
+      "entry": "0x93c0",
+      "end": "0x93ea",
+      "code_sha256": "8ff50d1a5f344ec92d2ac0fa8400d0248ba228168b8f9e1b4488d51904977110"
+    }
+  ]
+}

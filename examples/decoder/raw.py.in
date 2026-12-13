@@ -1,0 +1,41 @@
+"""Synthetic $name raw program. Derive a VA from pointers and verify call targets."""
+import struct
+
+from .api import Bank, Format, Layout, program_map, region
+
+
+MAGIC = b'ATLAS_RAW_$name\0'
+OFFSETS = (0x80, 0x100, 0x180, 0x200)
+
+
+def parse(data):
+    if not data.startswith(MAGIC):
+        return None
+    if len(data) != 0x280:
+        raise ValueError('bad program length')
+    entries = struct.unpack_from('<4I', data, 0x40)
+    base = entries[0] - OFFSETS[0]
+    if (base < 0 or base % 4096 or entries != tuple(base + off for off in OFFSETS)):
+        raise ValueError('inconsistent callback table')
+    # The table establishes the base. PC-relative branches independently
+    # locate the routines and the leaf functions end with BX LR.
+    for i, off in enumerate(OFFSETS):
+        if i >= 2:
+            if data[off+12:off+16] != bytes.fromhex('1eff2fe1'):
+                raise ValueError('missing leaf return')
+            continue
+        if data[off:off+4] != bytes.fromhex('10402de9'):
+            raise ValueError('missing A32 stack save')
+        for site, dest in zip((off+8, off+12), OFFSETS[i+1:i+3], strict=True):
+            op, = struct.unpack_from('<I', data, site)
+            # This example has two forward BL instructions in each caller.
+            if op >> 24 != 0xeb or site + 8 + 4*(op & 0xffffff) != dest:
+                raise ValueError('unexpected call target')
+    candidate = program_map(len(data), 'ARM:LE:32:v7',
+                            [region(0, 0x80, base, 'r'), region(0x80, 0x200, base+0x80)],
+                            entries, pointer_targets=entries,
+                            reason='Four absolute callbacks with matching forward calls and leaf returns')
+    return Layout('$name', (Bank(0, len(data), 'program.bin', candidate),))
+
+
+READER = Format('$name', parse)

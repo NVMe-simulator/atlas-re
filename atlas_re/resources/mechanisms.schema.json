@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas RE mechanisms.json v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mechanisms"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "mechanisms": {"type": "array", "items": {"$ref": "#/$defs/mechanism"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "list": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "mechanism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "claim_id", "title", "subsystem", "status", "inputs", "state", "guard", "effects",
+                   "widths", "ordering", "consumer", "example", "logic", "proofs", "behavioral_test"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+        "claim_id": {"type": "string", "pattern": "^[a-z_]+\\.mechanism\\.[A-Za-z_][A-Za-z0-9_]*$"},
+        "title": {"$ref": "#/$defs/text"},
+        "subsystem": {"enum": ["ftl_mapping", "gc", "wear_leveling", "slc_cache", "scheduling", "host_and_cache",
+                               "rain", "reliability", "other"]},
+        "status": {"enum": ["verified", "inferred", "hypothesis"]},
+        "inputs": {"$ref": "#/$defs/list"},
+        "state": {"$ref": "#/$defs/list"},
+        "guard": {"$ref": "#/$defs/text"},
+        "effects": {"$ref": "#/$defs/list", "minItems": 1},
+        "widths": {"$ref": "#/$defs/text"},
+        "ordering": {"$ref": "#/$defs/text"},
+        "logic": {"$ref": "#/$defs/text"},
+        "unknowns": {"$ref": "#/$defs/list"},
+        "behavioral_test": {"const": "not_run_by_atlas"},
+        "consumer": {
+          "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,
+          "properties": {"known": {"$ref": "#/$defs/text"}, "gap": {"$ref": "#/$defs/text"}}
+        },
+        "example": {
+          "type": "object", "additionalProperties": false,
+          "required": ["given", "expected", "distinguishes"],
+          "properties": {
+            "given": {"$ref": "#/$defs/text"}, "expected": {"$ref": "#/$defs/text"},
+            "distinguishes": {"$ref": "#/$defs/text"}
+          }
+        },
+        "proofs": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["module", "address", "function", "claim", "evidence"],
+            "properties": {
+              "module": {"type": "string", "pattern": "^m[0-9]+$"},
+              "address": {"type": "string", "pattern": "^0x[0-9a-fA-F]+$"},
+              "function": {"$ref": "#/$defs/text"},
+              "claim": {"$ref": "#/$defs/text"},
+              "evidence": {
+                "type": "array", "minItems": 1,
+                "items": {"type": "string", "pattern": "^evidence/m[0-9]+_fn_[0-9a-f]+\\.(asm|c)(#L[0-9]+(-L[0-9]+)?)?$"},
+                "contains": {"type": "string", "pattern": "\\.asm#L[0-9]+"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

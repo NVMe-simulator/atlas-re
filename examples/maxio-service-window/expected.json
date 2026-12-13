@@ -1,0 +1,185 @@
+{
+  "mode": "model_only",
+  "reference_driver_sha256": "bb5b36fdaf2c7a4efaaf30fb0fca864099f2d4c1cd2ea7bc586d1829b318169c",
+  "scope": "Finite event-order experiment on the local issue path, no NAND completion or timing model.",
+  "results": [
+    {
+      "burst": 1,
+      "ordering": "ack/arrival/poll",
+      "deferred_tag_issue_position": 2,
+      "pending_before_final_poll": [
+        3
+      ],
+      "issued_first_four": [
+        10,
+        3
+      ],
+      "issued_last_four": [
+        10,
+        3
+      ],
+      "issued_count": 2,
+      "writes_sha256": "f94e74dbe54fa1d8bb963a32c72169a3d21caabed700d5283a6aec0af2889d77",
+      "transitions": 6
+    },
+    {
+      "burst": 1,
+      "ordering": "ack/poll/arrival",
+      "deferred_tag_issue_position": 1,
+      "pending_before_final_poll": [
+        10
+      ],
+      "issued_first_four": [
+        3,
+        10
+      ],
+      "issued_last_four": [
+        3,
+        10
+      ],
+      "issued_count": 2,
+      "writes_sha256": "d64277bc068abf266ef921dc46d32cb9171d06849810c72c1f7e829ab80cdba7",
+      "transitions": 6
+    },
+    {
+      "burst": 8,
+      "ordering": "ack/arrival/poll",
+      "deferred_tag_issue_position": 9,
+      "pending_before_final_poll": [
+        3
+      ],
+      "issued_first_four": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "issued_last_four": [
+        15,
+        16,
+        17,
+        3
+      ],
+      "issued_count": 9,
+      "writes_sha256": "d55280eeb0f75c49da927f152679b80307c6821a0d27c932734547bb9413cb2a",
+      "transitions": 27
+    },
+    {
+      "burst": 8,
+      "ordering": "ack/poll/arrival",
+      "deferred_tag_issue_position": 1,
+      "pending_before_final_poll": [
+        17
+      ],
+      "issued_first_four": [
+        3,
+        10,
+        11,
+        12
+      ],
+      "issued_last_four": [
+        14,
+        15,
+        16,
+        17
+      ],
+      "issued_count": 9,
+      "writes_sha256": "71a021b674ab6a6744c80f17dd84cfaf191d9d9c5a3e91594849f6b05442443e",
+      "transitions": 27
+    },
+    {
+      "burst": 64,
+      "ordering": "ack/arrival/poll",
+      "deferred_tag_issue_position": 65,
+      "pending_before_final_poll": [
+        3
+      ],
+      "issued_first_four": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "issued_last_four": [
+        71,
+        72,
+        73,
+        3
+      ],
+      "issued_count": 65,
+      "writes_sha256": "e739d2b04f0d7d384a0c013f55c9928ca7567c74b3fae0e4653cbb9d97d082a6",
+      "transitions": 195
+    },
+    {
+      "burst": 64,
+      "ordering": "ack/poll/arrival",
+      "deferred_tag_issue_position": 1,
+      "pending_before_final_poll": [
+        73
+      ],
+      "issued_first_four": [
+        3,
+        10,
+        11,
+        12
+      ],
+      "issued_last_four": [
+        70,
+        71,
+        72,
+        73
+      ],
+      "issued_count": 65,
+      "writes_sha256": "6dd9f3644bb09686afdade198c90ed6c6c43addf9acd661836716ae38d0c226b",
+      "transitions": 195
+    },
+    {
+      "burst": 256,
+      "ordering": "ack/arrival/poll",
+      "deferred_tag_issue_position": 257,
+      "pending_before_final_poll": [
+        3
+      ],
+      "issued_first_four": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "issued_last_four": [
+        263,
+        264,
+        265,
+        3
+      ],
+      "issued_count": 257,
+      "writes_sha256": "7fce406b8d3d89c02880f545431b88b052ea5faaac12565351ed706ff40e19e7",
+      "transitions": 771
+    },
+    {
+      "burst": 256,
+      "ordering": "ack/poll/arrival",
+      "deferred_tag_issue_position": 1,
+      "pending_before_final_poll": [
+        265
+      ],
+      "issued_first_four": [
+        3,
+        10,
+        11,
+        12
+      ],
+      "issued_last_four": [
+        262,
+        263,
+        264,
+        265
+      ],
+      "issued_count": 257,
+      "writes_sha256": "9500ecf082256165739686e7af7667bb9183adbeb791542e90084e3dd65ba5cd",
+      "transitions": 771
+    }
+  ],
+  "transitions": 1998,
+  "firmware_comparisons": 0
+}

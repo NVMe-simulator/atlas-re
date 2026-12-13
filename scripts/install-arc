@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+dest="${GHIDRA_INSTALL_DIR:?set GHIDRA_INSTALL_DIR}/Ghidra/Extensions"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+grep -qx 'application.version=12.2' "$GHIDRA_INSTALL_DIR/Ghidra/application.properties"
+while read -r module sha; do
+    archive="ghidra_12.2_PUBLIC_20261105_${module}.zip"
+    curl -fsSL --retry 3 "https://github.com/aleph-void/Ghidra-Rare/releases/download/v1.1.0/$archive" -o "$tmp/$archive"
+    echo "$sha  $tmp/$archive" | sha256sum -c -
+    unzip -qo "$tmp/$archive" -d "$dest"
+done <<'MODULES'
+ARCompact 9cd5b53a4686cf3cb2de198e9e5f9abbded20f11b5f75346b99afb5efe864df2
+ARC32 c79836ce72fd0d4ca1b3bea7f05c94d0e06b6f8f8607e93fc35377ad2ed4efbb
+ARCv2 092ac31594fe305215cb9a254076f9d09d8439119d6d5b6161d75c98da236b6c
+MODULES

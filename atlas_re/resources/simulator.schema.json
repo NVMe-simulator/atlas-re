@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas RE simulator.json v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "source_sha256", "dossier_status", "modules", "sections",
+               "coverage", "observations", "constants", "structs", "unknowns", "sha256"],
+  "properties": {
+    "schema_version": {"const": 3},
+    "mode": {"enum": ["static", "reviewed", "replay_only", "blocked"]},
+    "source_sha256": {"$ref": "#/$defs/hash"},
+    "dossier_status": {"type": "string"},
+    "modules": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/module"}},
+    "sections": {"type": "array", "items": {"$ref": "#/$defs/section"}},
+    "observations": {"type": "array", "items": {"oneOf": [
+      {"$ref": "#/$defs/power_table"}, {"$ref": "#/$defs/phison_parameters"}, {"$ref": "#/$defs/firmware_properties"},
+      {"$ref": "#/$defs/phison_nvme_fields"}, {"$ref": "#/$defs/update_identity"}
+    ]}},
+    "coverage": {"$ref": "#/$defs/coverage"},
+    "constants": {"enum": ["constants.yaml", null]},
+    "structs": {"enum": ["structs.h", null]},
+    "unknowns": {"enum": ["unknowns.md", null]},
+    "provenance": {"const": "provenance.json"},
+    "mechanisms": {"const": "mechanisms.json"},
+    "mechanism_ids": {"$ref": "#/$defs/strings"},
+    "experiments": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "ranges", "cases", "scope"],
+      "properties": {
+        "path": {"const": "experiments.json"},
+        "ranges": {"type": "integer", "minimum": 1, "maximum": 16},
+        "cases": {"type": "integer", "minimum": 1, "maximum": 128},
+        "scope": {"const": "archived_instruction_ranges"},
+        "recording": {
+          "type": "object", "additionalProperties": false,
+          "required": ["path", "status", "scope", "steps", "events", "barriers"],
+          "properties": {
+            "path": {"const": "traces.json"},
+            "scope": {"const": "recorded_instruction_ranges"},
+            "status": {"enum": ["PASSED", "OBSERVED"]},
+            "steps": {"type": "integer", "minimum": 1, "maximum": 131072},
+            "events": {"type": "integer", "minimum": 0, "maximum": 524288},
+            "barriers": {"type": "integer", "minimum": 0, "maximum": 131072}
+          }
+        }
+      }
+    },
+    "local_replay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence", "program", "verification", "requires"],
+      "properties": {
+        "evidence": {"const": "replay/evidence.json"},
+        "program": {"const": "replay/run.py"},
+        "verification": {"const": "pinned_release_regression"},
+        "requires": {"type": "string"}
+      }
+    },
+    "sha256": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/hash"}}
+  },
+  "dependentRequired": {"mechanisms": ["mechanism_ids"], "mechanism_ids": ["mechanisms"]},
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "reviewed"}}},
+      "then": {"properties": {"dossier_status": {"enum": ["PARTIAL", "COMPLETE"]}, "sections": {"minItems": 8}}},
+      "else": {"properties": {"sections": {"maxItems": 0}}, "not": {"required": ["mechanisms"]}}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "replay_only"}}},
+      "then": {
+        "required": ["local_replay"],
+        "properties": {"dossier_status": {"const": "REPLAY_ONLY"}, "modules": {"maxProperties": 0},
+                       "observations": {"maxItems": 0}, "constants": {"type": "null"},
+                       "structs": {"type": "null"}, "unknowns": {"type": "null"}}
+      },
+      "else": {
+        "required": ["provenance"],
+        "properties": {"constants": {"type": "string"}, "structs": {"type": "string"}, "unknowns": {"type": "string"}}
+      }
+    },
+    {
+      "if": {"properties": {"mode": {"const": "blocked"}}},
+      "then": {"properties": {"dossier_status": {"pattern": "^BLOCKED: .+"}, "modules": {"maxProperties": 0}},
+               "not": {"required": ["local_replay"]}}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "static"}}},
+      "then": {"properties": {"dossier_status": {"const": "STATIC_ONLY"}, "modules": {"minProperties": 1}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^m[0-9]+$"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "uint": {"type": "integer", "minimum": 0},
+    "positive": {"type": "integer", "minimum": 1},
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "module": {
+      "type": "object",
+      "required": ["sha256", "file_size", "mapped_file_bytes", "language", "endian", "base", "load_status",
+                   "entry_points", "backed", "functions", "asm_files", "decompiled_functions"],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {"$ref": "#/$defs/hash"},
+        "language": {"type": "string", "minLength": 1},
+        "base": {"$ref": "#/$defs/uint"},
+        "endian": {"enum": ["big", "little"]},
+        "file_size": {"$ref": "#/$defs/positive"},
+        "load_status": {"type": "string"},
+        "mapped_file_bytes": {"$ref": "#/$defs/uint"},
+        "functions": {"$ref": "#/$defs/uint"},
+        "asm_files": {"$ref": "#/$defs/uint"},
+        "decompiled_functions": {"$ref": "#/$defs/uint"},
+        "entry_points": {"type": "array", "items": {"$ref": "#/$defs/uint"}},
+        "peer": {
+          "type": "object", "additionalProperties": false,
+          "required": ["module", "status", "calls"],
+          "properties": {
+            "module": {"$ref": "#/$defs/id"},
+            "status": {"const": "inferred"},
+            "calls": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/peerCall"}}
+          }
+        },
+        "backed": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["va", "file_offset", "size"],
+            "properties": {"va": {"$ref": "#/$defs/uint"}, "file_offset": {"$ref": "#/$defs/uint"}, "size": {"$ref": "#/$defs/positive"}}
+          }
+        }
+      }
+    },
+    "asmLocation": {"type": "string", "pattern": "^(catalog|evidence)/m[0-9]+_fn_[0-9a-f]+[.]asm#L[1-9][0-9]*$"},
+    "peerCall": {
+      "type": "object", "additionalProperties": false,
+      "required": ["site", "mode", "target", "target_mode", "caller", "source_asm", "target_asm"],
+      "dependentRequired": {"thunk_target": ["thunk_target_asm"], "thunk_target_asm": ["thunk_target"]},
+      "properties": {
+        "site": {"$ref": "#/$defs/uint"}, "mode": {"enum": ["thumb", "arm"]},
+        "target": {"$ref": "#/$defs/uint"}, "target_mode": {"enum": ["thumb", "arm"]},
+        "thunk_target": {"$ref": "#/$defs/uint"}, "thunk_target_asm": {"$ref": "#/$defs/asmLocation"},
+        "caller": {"$ref": "#/$defs/uint"},
+        "source_asm": {"$ref": "#/$defs/asmLocation"}, "target_asm": {"$ref": "#/$defs/asmLocation"}
+      }
+    },
+    "section": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status", "scope", "document", "logic", "observed_fragment", "asm", "proofs", "behavioral_test"],
+      "properties": {
+        "id": {"type": "string"},
+        "status": {"enum": ["verified", "inferred", "hypothesis", "hardware_asic", "not_found"]},
+        "scope": {"type": "string"},
+        "document": {"type": "string", "pattern": "^(subsystems/[a-z_]+|other)\\.md$"},
+        "logic": {"type": ["string", "null"]},
+        "observed_fragment": {"type": ["string", "null"]},
+        "asm": {"$ref": "#/$defs/strings"},
+        "primary_mechanism": {"type": "string"},
+        "mechanism_ids": {"$ref": "#/$defs/strings"},
+        "behavioral_test": {"const": "not_run_by_atlas"},
+        "proofs": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["claim", "module", "address", "function", "asm"],
+            "properties": {
+              "claim": {"type": "string"}, "module": {"$ref": "#/$defs/id"},
+              "address": {"type": "string", "pattern": "^0x[0-9A-Fa-f]+$"},
+              "function": {"type": "string"}, "asm": {"$ref": "#/$defs/strings"}
+            }
+          }
+        }
+      }
+    },
+    "release": {
+      "type": "object", "additionalProperties": false,
+      "required": ["component_id", "name", "version", "content_sha256", "manifest", "manifest_sha256"],
+      "properties": {
+        "member": {"$ref": "#/$defs/id"},
+        "manifest": {"$ref": "#/$defs/id"},
+        "manifest_sha256": {"$ref": "#/$defs/hash"},
+        "content_sha256": {"$ref": "#/$defs/hash"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 192},
+        "summary": {"type": "string", "minLength": 1, "maxLength": 192},
+        "version": {"type": "string", "minLength": 1, "maxLength": 160},
+        "component_id": {"type": "string", "minLength": 1, "maxLength": 160},
+        "protocol": {"type": "string", "minLength": 1, "maxLength": 160},
+        "device_guids": {"type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 64,
+                         "items": {"type": "string", "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"}}
+      }
+    },
+    "sector_tag_comparison": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "algorithm", "sector_count", "declared_length", "tags_sha256", "result"],
+      "properties": {
+        "status": {"const": "hypothesis"}, "algorithm": {"const": "crc16_1021_init_ffff"},
+        "sector_count": {"$ref": "#/$defs/positive"}, "declared_length": {"$ref": "#/$defs/positive"},
+        "tags_sha256": {"$ref": "#/$defs/hash"}, "predicted_tags_sha256": {"$ref": "#/$defs/hash"},
+        "result": {"enum": ["size_mismatch", "match", "mismatch"]},
+        "matching_sectors": {"$ref": "#/$defs/uint"},
+        "first_mismatches": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/uint"}},
+        "zero_bytes_added": {"type": "integer", "minimum": 0, "maximum": 511}
+      },
+      "if": {"properties": {"result": {"const": "size_mismatch"}}},
+      "then": {"maxProperties": 6},
+      "else": {"required": ["predicted_tags_sha256", "matching_sectors", "first_mismatches", "zero_bytes_added"]}
+    },
+    "signed_range": {
+      "type": "object", "additionalProperties": false,
+      "required": ["algorithm", "scope", "signature_offset", "signature_size",
+                   "key_offset", "key_size", "key_record_sha256", "span_sha256"],
+      "oneOf": [
+        {"required": ["offset", "size"], "not": {"required": ["segments"]}},
+        {"required": ["segments"], "not": {"anyOf": [{"required": ["offset"]}, {"required": ["size"]}]},
+         "properties": {"algorithm": {"const": "RSA-PKCS1v15-SHA256"}, "signature_size": {"const": 256}}}
+      ],
+      "properties": {
+        "artifact": {"$ref": "#/$defs/id"},
+        "algorithm": {"enum": ["RSA-PSS-SHA256", "RSA-PSS-SHA384", "RSA-PSS-SHA512",
+                               "RSA-PKCS1v15-SHA256", "RSA-PKCS1v15-SHA384", "RSA-PKCS1v15-SHA512", "ML-DSA-87"]},
+        "signature_context": {"const": "PHISON"},
+        "scope": {"const": "embedded_key"},
+        "offset": {"$ref": "#/$defs/uint"}, "size": {"$ref": "#/$defs/positive"},
+        "segments": {
+          "type": "array", "minItems": 2, "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["size"],
+            "oneOf": [{"required": ["offset"]}, {"required": ["fill"]}],
+            "properties": {
+              "size": {"$ref": "#/$defs/positive"}, "offset": {"$ref": "#/$defs/uint"},
+              "fill": {"type": "integer", "minimum": 0, "maximum": 255}
+            }
+          }
+        },
+        "signature_offset": {"$ref": "#/$defs/uint"}, "signature_size": {"enum": [256, 384, 512, 4627]},
+        "key_offset": {"$ref": "#/$defs/uint"}, "key_size": {"$ref": "#/$defs/positive"},
+        "key_record_sha256": {"$ref": "#/$defs/hash"}, "span_sha256": {"$ref": "#/$defs/hash"}
+      },
+      "if": {"properties": {"algorithm": {"const": "ML-DSA-87"}}},
+      "then": {
+        "required": ["signature_context"],
+        "properties": {"key_size": {"const": 2592}, "signature_size": {"const": 4627}}
+      },
+      "else": {
+        "not": {"required": ["signature_context"]},
+        "properties": {"signature_size": {"enum": [256, 384, 512]}}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["mapped", "unselected", "opaque", "unresolved_packages", "unplaced"],
+      "properties": {
+        "mapped": {"$ref": "#/$defs/ids"},
+        "opaque": {"$ref": "#/$defs/ids"},
+        "encryption": {
+          "type": "object", "additionalProperties": false,
+          "required": ["assessment", "action", "artifacts", "affected_bytes", "unresolved_bytes", "alternatives"],
+          "properties": {
+            "assessment": {"const": "possible_encryption"},
+            "action": {"enum": ["stop", "skip_affected"]},
+            "artifacts": {"$ref": "#/$defs/ids", "minItems": 1},
+            "affected_bytes": {"type": "integer", "minimum": 65536},
+            "unresolved_bytes": {"type": "integer", "minimum": 65536},
+            "alternatives": {"const": ["compression", "unknown_encoding"]}
+          }
+        },
+        "unselected": {"$ref": "#/$defs/ids"},
+        "unresolved_packages": {"$ref": "#/$defs/ids"},
+        "unidentified": {"$ref": "#/$defs/ids"},
+        "external_payloads": {"$ref": "#/$defs/ids"},
+        "unsubmitted_sections": {"$ref": "#/$defs/strings"},
+        "decompiled_functions": {"$ref": "#/$defs/uint"},
+        "functions": {"type": "object", "additionalProperties": {"$ref": "#/$defs/uint"}},
+        "static_data": {"type": "object", "additionalProperties": {"$ref": "#/$defs/uint"}},
+        "code_scope": {"type": "object", "additionalProperties": {"const": "boot_loader"}},
+        "releases": {"type": "array", "items": {"$ref": "#/$defs/release", "required": ["member"]}},
+        "signed_ranges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/signed_range", "required": ["artifact"]}},
+        "extraction_issues": {"type": "object"},
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["artifact", "sha256", "size", "name", "needs", "method", "container"],
+            "properties": {
+              "artifact": {"$ref": "#/$defs/id"}, "sha256": {"$ref": "#/$defs/hash"},
+              "size": {"$ref": "#/$defs/positive"}, "name": {"type": "string"},
+              "needs": {"enum": ["archive", "representation", "map_validation", "format_or_map", "integrity", "companion"]},
+              "parent": {"$ref": "#/$defs/id"}, "parent_file_offset": {"$ref": "#/$defs/uint"},
+              "member": {"type": "string"}, "part": {"$ref": "#/$defs/uint"},
+              "section_group": {"$ref": "#/$defs/uint"}, "transport_address": {"$ref": "#/$defs/uint"},
+              "declared_length": {"$ref": "#/$defs/positive"},
+              "gb_layout": {
+                "type": "object", "required": ["status", "coordinates", "parts"], "additionalProperties": false,
+                "properties": {
+                  "status": {"const": "hypothesis"}, "coordinates": {"const": "selected_artifact"},
+                  "parts": {"type": "array", "minItems": 5, "maxItems": 5, "items": {
+                    "type": "object", "required": ["offset", "size"], "additionalProperties": false,
+                    "properties": {"offset": {"type": "integer", "minimum": 512, "multipleOf": 512},
+                                   "size": {"type": "integer", "minimum": 512, "multipleOf": 512}}
+                  }}
+                }
+              },
+              "container": {"type": ["string", "null"]}, "method": {"type": "string"}
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "parent", "name", "method", "sha256", "size", "status", "location", "role"],
+            "dependentRequired": {"profile": ["entropy"]},
+            "properties": {
+              "id": {"$ref": "#/$defs/id"}, "parent": {"oneOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+              "size": {"$ref": "#/$defs/positive"}, "sha256": {"$ref": "#/$defs/hash"}, "name": {"type": "string"},
+              "method": {"type": "string"}, "role": {"type": "string"}, "status": {"type": "string"},
+              "entropy": {"type": "number", "minimum": 0, "maximum": 8},
+              "profile": {
+                "type": "object", "additionalProperties": false,
+                "required": ["sample_bytes", "repeated_blocks_16b", "repeated_at_same_sector_offset"],
+                "dependentRequired": {
+                  "window_bytes": ["windows"], "windows": ["window_bytes", "high_entropy_windows"],
+                  "high_entropy_windows": ["windows"], "sample_offset": ["sample_entropy", "windows"],
+                  "sample_entropy": ["sample_offset"], "source_windows": ["windows"]
+                },
+                "properties": {
+                  "sample_bytes": {"type": "integer", "minimum": 0, "maximum": 4194304, "multipleOf": 16},
+                  "sample_offset": {"type": "integer", "minimum": 0, "multipleOf": 4096},
+                  "source_windows": {"type": "integer", "minimum": 1024},
+                  "sample_entropy": {"type": "number", "minimum": 0, "maximum": 8},
+                  "repeated_blocks_16b": {"$ref": "#/$defs/uint"},
+                  "repeated_at_same_sector_offset": {"$ref": "#/$defs/uint"},
+                  "window_bytes": {"const": 4096}, "windows": {"type": "integer", "minimum": 4, "maximum": 1024},
+                  "high_entropy_windows": {"$ref": "#/$defs/uint"}
+                }
+              },
+              "sector_tag_comparison": {"$ref": "#/$defs/sector_tag_comparison"},
+              "address_records": {
+                "type": "object", "additionalProperties": false, "required": ["data_records", "ranges"],
+                "properties": {
+                  "data_records": {"type": "integer", "minimum": 1, "maximum": 524288},
+                  "start_address": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+                  "family_id": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+                  "ranges": {
+                    "type": "array", "minItems": 1, "maxItems": 1024,
+                    "items": {
+                      "type": "object", "additionalProperties": false, "required": ["address", "file_offset", "size"],
+                      "properties": {
+                        "address": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+                        "file_offset": {"type": "integer", "minimum": 0},
+                        "size": {"$ref": "#/$defs/positive"}
+                      }
+                    }
+                  }
+                }
+              },
+              "releases": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/release"}},
+              "signed_ranges": {"type": "array", "minItems": 1, "maxItems": 128, "items": {"$ref": "#/$defs/signed_range"}},
+              "encoded_extent": {
+                "type": "object", "required": ["size", "sha256"], "additionalProperties": false,
+                "properties": {"size": {"$ref": "#/$defs/positive"}, "sha256": {"$ref": "#/$defs/hash"}}
+              },
+              "location": {
+                "type": "object", "required": ["kind"],
+                "properties": {"kind": {"enum": ["input", "parent_file_extent", "parent_file_segments", "decoded_stream", "extracted_member", "decoded_payload", "transformed_extent"]}},
+                "if": {"properties": {"kind": {"const": "parent_file_segments"}}},
+                "then": {
+                  "required": ["segments"],
+                  "properties": {
+                    "segments": {
+                      "type": "array", "minItems": 1, "maxItems": 65535,
+                      "items": {
+                        "type": "object", "additionalProperties": false,
+                        "required": ["file_offset", "parent_file_offset", "size"],
+                        "properties": {
+                          "file_offset": {"$ref": "#/$defs/uint"}, "parent_file_offset": {"$ref": "#/$defs/uint"},
+                          "size": {"type": "integer", "minimum": 1, "maximum": 32768}
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "unplaced": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["parent", "file_offset", "size"],
+            "properties": {"parent": {"$ref": "#/$defs/id"}, "artifact": {"$ref": "#/$defs/id"},
+                           "file_offset": {"$ref": "#/$defs/uint"}, "size": {"$ref": "#/$defs/positive"}}
+          }
+        }
+      }
+    },
+    "profile_token": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$"},
+    "firmware_properties": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "scope", "artifact", "artifact_sha256", "size", "pkg_ver", "profiles"],
+      "properties": {
+        "kind": {"const": "firmware_properties"}, "status": {"const": "observed"}, "scope": {"const": "updater_declaration"},
+        "artifact": {"$ref": "#/$defs/id"}, "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "size": {"type": "integer", "minimum": 1, "maximum": 8192}, "pkg_ver": {"const": 2},
+        "profiles": {
+          "type": "array", "minItems": 1, "maxItems": 32, "items": {
+            "type": "object", "additionalProperties": false, "required": ["section", "drive_model", "firmware_type", "capacity"],
+            "properties": {
+              "section": {"$ref": "#/$defs/profile_token"}, "drive_model": {"$ref": "#/$defs/profile_token"},
+              "firmware_type": {"$ref": "#/$defs/profile_token"},
+              "capacity": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+                           "items": {"type": "integer", "minimum": 1, "maximum": 999999999}}
+            }
+          }
+        }
+      }
+    },
+    "phison_parameters": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "scope", "artifact", "artifact_sha256", "file_offsets", "size", "span_sha256", "stride", "pairs"],
+      "properties": {
+        "kind": {"const": "phison_parameters"}, "status": {"const": "observed"}, "scope": {"const": "file_order"},
+        "artifact": {"$ref": "#/$defs/id"}, "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "file_offsets": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/uint"}},
+        "size": {"type": "integer", "minimum": 32, "maximum": 2048}, "span_sha256": {"$ref": "#/$defs/hash"},
+        "stride": {"enum": [8, 16]},
+        "pairs": {
+          "type": "array", "minItems": 4, "maxItems": 128,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["key", "value"],
+            "properties": {"key": {"type": "integer", "minimum": 0, "maximum": 4294967295, "multipleOf": 4},
+                           "value": {"type": "integer", "minimum": 0, "maximum": 4294967295}}
+          }
+        }
+      }
+    },
+    "update_identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "scope", "artifact", "artifact_sha256", "container", "size", "fields"],
+      "properties": {
+        "kind": {"const": "update_identity"}, "status": {"const": "observed"}, "scope": {"const": "package_header"},
+        "artifact": {"$ref": "#/$defs/id"}, "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "container": {"enum": ["fluf002","hynix_eksschep","hynix_ebcp","hynix_ebincep2"]},
+        "size": {"$ref": "#/$defs/positive"},
+        "fields": {
+          "type": "array", "minItems": 1, "maxItems": 4,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["field","file_offset","value","sha256"],
+            "properties": {
+              "field": {"enum": ["revision","product_id","vcs_id","flash_version","rom_version"]},
+              "file_offset": {"$ref": "#/$defs/uint"}, "sha256": {"$ref": "#/$defs/hash"},
+              "value": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"}
+            }
+          }
+        }
+      }
+    },
+    "phison_nvme_fields": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "scope", "artifact", "artifact_sha256", "controller", "member",
+                   "file_offsets", "size", "span_sha256", "fields"],
+      "properties": {
+        "kind": {"const": "phison_nvme_fields"}, "status": {"const": "hypothesis"},
+        "scope": {"enum": ["configuration_words", "masked_fields"]},
+        "artifact": {"$ref": "#/$defs/id"}, "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "controller": {"enum": ["PS5025", "PS5027", "PS5029"]}, "member": {"type": "string", "minLength": 1},
+        "file_offsets": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/uint"}},
+        "size": {"enum": [64, 160]}, "span_sha256": {"$ref": "#/$defs/hash"},
+        "psd_sha256": {"$ref": "#/$defs/hash"},
+        "mask_offsets": {"type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/uint"}},
+        "mask_sha256": {"$ref": "#/$defs/hash"}, "proposed_sha256": {"$ref": "#/$defs/hash"},
+        "proposed_states": {"$ref": "#/$defs/power_table/properties/states"},
+        "fields": {
+          "type": "array", "minItems": 6, "maxItems": 9, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["field","offset","width","value","unit"],
+            "properties": {
+              "state": {"type": "integer", "minimum": 0, "maximum": 4},
+              "field": {"enum": ["MP","ENLAT","EXLAT","WCTEMP","CCTEMP","MNTMT","MXTMT","HMPRE","HMMIN","RTD3R","RTD3E"]},
+              "offset": {"type": "integer", "minimum": 0, "maximum": 156}, "width": {"enum": [2,4]},
+              "value": {"type": "integer", "minimum": 1, "maximum": 4294967295}, "unit": {"enum": ["raw","us","K","4KiB"]}
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "proposed_sha256": ["psd_sha256", "proposed_states"], "proposed_states": ["proposed_sha256"]
+      },
+      "if": {"properties": {"scope": {"const": "configuration_words"}}},
+      "then": {
+        "required": ["psd_sha256"], "properties": {"size": {"const": 64}, "mask_offsets": false, "mask_sha256": false,
+        "proposed_states": false, "fields": {"items": {"properties": {"state": false}}}}
+      },
+      "else": {
+        "required": ["mask_offsets", "mask_sha256"],
+        "properties": {"size": {"const": 160}, "fields": {"items": {"required": ["state"]}}}
+      }
+    },
+    "power_table": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "status", "scope", "artifact", "artifact_sha256", "file_offsets", "size", "span_sha256", "states"],
+      "properties": {
+        "kind": {"const": "nvme_power_states"}, "status": {"const": "hypothesis"}, "scope": {"const": "package_defaults"},
+        "artifact": {"$ref": "#/$defs/id"}, "artifact_sha256": {"$ref": "#/$defs/hash"},
+        "file_offsets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/uint"}},
+        "size": {"const": 160}, "span_sha256": {"$ref": "#/$defs/hash"},
+        "states": {
+          "type": "array", "minItems": 5, "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "operational", "max_power_uw", "entry_latency_us", "exit_latency_us",
+                         "relative_read_throughput", "relative_read_latency", "relative_write_throughput", "relative_write_latency"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 0, "maximum": 4}, "operational": {"type": "boolean"},
+              "max_power_uw": {"$ref": "#/$defs/positive"},
+              "entry_latency_us": {"type": ["integer", "null"], "minimum": 1},
+              "exit_latency_us": {"type": ["integer", "null"], "minimum": 1},
+              "relative_read_throughput": {"$ref": "#/$defs/uint"}, "relative_read_latency": {"$ref": "#/$defs/uint"},
+              "relative_write_throughput": {"$ref": "#/$defs/uint"}, "relative_write_latency": {"$ref": "#/$defs/uint"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

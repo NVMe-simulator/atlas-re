@@ -1,0 +1,113 @@
+[
+  {
+    "model": "Dell 3500 NVMe SED SSD Firmware Update",
+    "url": "https://cdn.fwupd.org/downloads/acc77be825e533bf6febb1a3ead002468aabc8678af55e966dc76b798da61b60-3500_35003104_FWupdate.cab",
+    "sha256": "acc77be825e533bf6febb1a3ead002468aabc8678af55e966dc76b798da61b60",
+    "member": "35003104.bin",
+    "member_sha256": "b8ab40cc5ea82c171f5d4e5c3acbac7607a5fc5e22f00d7f11dd52b35542a5cd",
+    "file": "35003104.cab",
+    "expected": "BLOCKED_PACKAGE_FORMAT_UNRESOLVED"
+  },
+  {
+    "model": "Dell 2650 NVMe SED SSD Firmware Update",
+    "url": "https://cdn.fwupd.org/downloads/a1686f554dbc5c460ec21e7d4e77b47263b563ea2e90c5bb794eb07c46af6cfd-2650_26501102_FWupdate.cab",
+    "sha256": "a1686f554dbc5c460ec21e7d4e77b47263b563ea2e90c5bb794eb07c46af6cfd",
+    "member": "26501102.bin",
+    "member_sha256": "3f0b2ee52af1b1d95306a7e261a4fe95b995c48db1cda8d27bda81a06ceade49",
+    "file": "26501102.cab",
+    "expected": "BLOCKED_PACKAGE_FORMAT_UNRESOLVED"
+  },
+  {
+    "model": "Dell SM2P41D3 ADATA 256GB 512GB 1024GB SSD Firmware Update",
+    "url": "https://cdn.fwupd.org/downloads/bdad0abd21555319673ac807b1e75d266a19041ef35941514cf2b8af859ed3da-41D3_256GB_512GB_1024GB_FWupdate_114550_18682621_26062026.cab",
+    "sha256": "bdad0abd21555319673ac807b1e75d266a19041ef35941514cf2b8af859ed3da",
+    "member": "18682621.bin",
+    "member_sha256": "66049901c0adce90c40f7d3a9cc9637227592d157eb6953b4e5ed44ce3b2c553",
+    "file": "18682621.cab",
+    "expected": "READY"
+  },
+  {
+    "model": "Dell PC_SN7100S_1024GB NVMe SSD Firmware update",
+    "url": "https://cdn.fwupd.org/downloads/ed6e5ffbb7fe9155cc864a94ac1cfe1be53cf9669b617a47b908d67c38e0025e-firmware__2_-maia2.cab",
+    "sha256": "ed6e5ffbb7fe9155cc864a94ac1cfe1be53cf9669b617a47b908d67c38e0025e",
+    "member": "firmware.bin",
+    "member_sha256": "614ce2faa365ccd3043cde646c92fc3b7ea3a3ca769b6110cbd6a338e9ea4743",
+    "file": "76012105.cab",
+    "expected": "BLOCKED_PACKAGE_FORMAT_UNRESOLVED"
+  },
+  {
+    "model": "KS 68XT2 B6Q 512GB NVMe SSD Firmware For Dell",
+    "url": "https://cdn.fwupd.org/downloads/6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef-B6Q_Dell_OEM_61401002_512G.cab",
+    "sha256": "6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef",
+    "member": "MicroCode_61401002_512G.bin",
+    "member_sha256": "5a9dfc6ad739cc856935739c063c21acbe2f33a504694e641525aca87460ec87",
+    "file": "61401002.cab",
+    "expected": "READY"
+  },
+  {
+    "model": "Samsung 830",
+    "url": "https://semiconductor.samsung.com/resources/software-resources/Samsung_SSD_830_CXM03B1Q.iso",
+    "sha256": "ab50f21aab86352d734d1982eaa30f7cfbd496f494825b760112cd886257619f",
+    "file": "Samsung_SSD_830_CXM03B1Q.iso",
+    "expected": "READY",
+    "member": "samsung/DSRD/FW/CXM03B1Q/CXM03B1Q.enc",
+    "member_sha256": "0799a3352871b4812219e17aab0a4f1f90e3f83828de7409e11fbe8e66d30690"
+  },
+  {
+    "model": "Samsung 850 PRO",
+    "url": "https://semiconductor.samsung.com/resources/software-resources/Samsung_SSD_850_PRO_EXM04B6Q_Win.iso",
+    "sha256": "3e1dc64a4bf313ba8891191f228156ed3cd96549f9f8415a32b7a5a802974df1",
+    "file": "Samsung_SSD_850_PRO_EXM04B6Q_Win.iso",
+    "expected": "READY",
+    "member": "root/fumagician/EXM04B6Q.enc",
+    "member_sha256": "0e37668d3320b06c442a66735190071ec47bcbc90cb3da31231c0f142ba34b5b"
+  },
+  {
+    "file": "smm7beg25600d.cab",
+    "model": "Firmware update for SCY SMM7BEG25600D 256GB NVMe SSD",
+    "url": "https://cdn.fwupd.org/downloads/5b070fd6aeed3ed933f59b7fec0cc1a1292501e04e1abfee11f1290129414db8-smm7beg25600d.cab",
+    "sha256": "5b070fd6aeed3ed933f59b7fec0cc1a1292501e04e1abfee11f1290129414db8",
+    "member": "ATH1CABC.bin",
+    "member_sha256": "9ba1f59a25865693249fb2c1dad5ac3b9b127e075f02691b02dd2f961eaae873",
+    "expected": "READY"
+  },
+  {
+    "file": "smsynag51200d.cab",
+    "model": "SCY SMSYNAG51200D 512GB NVMe SSD",
+    "url": "https://cdn.fwupd.org/downloads/df871b901f9a18146cbda36697554f51592e567d4921843d6a252235c3902716-SM2268XT2-NVMe-Z0506C00-512GB.cab",
+    "sha256": "df871b901f9a18146cbda36697554f51592e567d4921843d6a252235c3902716",
+    "member": "MicroCode.bin",
+    "member_sha256": "fa5ece1600237606f395df76eef930f3b2c6bb13dd9e0f60dc82fa56a61c2eae",
+    "expected": "READY"
+  },
+  {
+    "model": "SK hynix BC501_PLP 512GB for Lenovo",
+    "file": "Lenovo-SKhynix-BC501_PLP-512GB-NVMe-80020C00.cab",
+    "url": "https://cdn.fwupd.org/downloads/cd1c892d3528c7f5f45d667b5fad0c3b8cb86a8ff14fb19f2709614b7954472e-Lenovo-SKhynix-BC501_PLP-512GB-NVMe-80020C00.cab",
+    "sha256": "cd1c892d3528c7f5f45d667b5fad0c3b8cb86a8ff14fb19f2709614b7954472e",
+    "member": "firmware.bin",
+    "member_sha256": "92f0a79f7fa4edb2eda3f72d88043cbf4e5bc916b401b10a6a36198dfefde099",
+    "expected": "BLOCKED_PACKAGE_FORMAT_UNRESOLVED",
+    "expected_sector_geometry": [
+      14,
+      1128
+    ]
+  },
+  {
+    "model": "SSSTC CL1 NVMe CR22002",
+    "file": "CR22002_428.cab",
+    "url": "https://cdn.fwupd.org/downloads/88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061-CR22002_428.cab",
+    "sha256": "88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061",
+    "member": "CR22002.bin",
+    "expected": "READY",
+    "member_sha256": "28c68a4ee2b7f2a0f231383d6cb503708cf6d2f113a5b40eaed0fb5185bee946"
+  },
+  {
+    "model": "Crucial MX500 M3CR023",
+    "file": "MX500_M3CR023_update.iso",
+    "sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+    "member": "opt/firmware/M3CR023/1.bin",
+    "expected": "READY",
+    "member_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72"
+  }
+]

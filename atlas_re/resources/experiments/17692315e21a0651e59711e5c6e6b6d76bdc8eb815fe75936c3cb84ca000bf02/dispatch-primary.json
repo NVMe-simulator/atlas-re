@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "source_sha256": "17692315e21a0651e59711e5c6e6b6d76bdc8eb815fe75936c3cb84ca000bf02",
+  "module_sha256": "ddbb9ce25437c0f4a35bb30920d2cfef70cafbf05dfe2a3f2ebb0e91dd66120e",
+  "code_sha256": "b7e5418345c70896d7b16c8cadc975e87b9d41f7c869b772268cdc4d59d14062",
+  "entry": "0x8a14",
+  "end": "0x8a20",
+  "isa_mode": "thumb",
+  "max_steps": 5,
+  "tables": {
+    "0x8af8": 4,
+    "0x42058": 36
+  },
+  "registers": {
+    "NG": 0,
+    "ZR": 0,
+    "CY": 0,
+    "OV": 0,
+    "r4": 1342242816,
+    "r5": 4660,
+    "r7": 22136
+  },
+  "cases": [
+    {
+      "name": "primary-0",
+      "memory": {
+        "0x5001000c": "00"
+      },
+      "expect": {
+        "registers": {
+          "r2": 539001388,
+          "r1": 4660,
+          "r0": 22136
+        },
+        "events": [
+          {
+            "op": "read",
+            "address": "0x8af8",
+            "hex": "58200400"
+          },
+          {
+            "op": "read",
+            "address": "0x5001000c",
+            "hex": "00"
+          },
+          {
+            "op": "read",
+            "address": "0x42058",
+            "hex": "2c822020"
+          }
+        ]
+      }
+    },
+    {
+      "name": "primary-2",
+      "memory": {
+        "0x5001000c": "02"
+      },
+      "expect": {
+        "registers": {
+          "r2": 35461,
+          "r1": 4660,
+          "r0": 22136
+        },
+        "events": [
+          {
+            "op": "read",
+            "address": "0x8af8",
+            "hex": "58200400"
+          },
+          {
+            "op": "read",
+            "address": "0x5001000c",
+            "hex": "02"
+          },
+          {
+            "op": "read",
+            "address": "0x42060",
+            "hex": "858a0000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "primary-3",
+      "memory": {
+        "0x5001000c": "03"
+      },
+      "expect": {
+        "registers": {
+          "r2": 539024440,
+          "r1": 4660,
+          "r0": 22136
+        },
+        "events": [
+          {
+            "op": "read",
+            "address": "0x8af8",
+            "hex": "58200400"
+          },
+          {
+            "op": "read",
+            "address": "0x5001000c",
+            "hex": "03"
+          },
+          {
+            "op": "read",
+            "address": "0x42064",
+            "hex": "38dc2020"
+          }
+        ]
+      }
+    },
+    {
+      "name": "primary-8",
+      "memory": {
+        "0x5001000c": "08"
+      },
+      "expect": {
+        "registers": {
+          "r2": 539001372,
+          "r1": 4660,
+          "r0": 22136
+        },
+        "events": [
+          {
+            "op": "read",
+            "address": "0x8af8",
+            "hex": "58200400"
+          },
+          {
+            "op": "read",
+            "address": "0x5001000c",
+            "hex": "08"
+          },
+          {
+            "op": "read",
+            "address": "0x42078",
+            "hex": "1c822020"
+          }
+        ]
+      }
+    }
+  ]
+}

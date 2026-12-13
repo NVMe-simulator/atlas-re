@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.elf binary
+*.bin binary
+# Preserve the bytes of the synthetic dossier for detached SHA-256 checks.
+examples/device_fixture/** -text
+examples/device_fixture/catalog/** whitespace=-blank-at-eof linguist-generated=true
+tests/corpus/baselines/*.json linguist-generated=true

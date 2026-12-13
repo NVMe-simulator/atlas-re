@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "source_sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+  "module_sha256": "b3ae58c580b60d377479c9ce743fe8dd4e301df22b2700bde682e73d3dbb2b7a",
+  "code_sha256": "58dbeddd4557794b37967765af4771f6f19fb33e294cb3c05d819534d8b48e66",
+  "entry": "0x1000",
+  "end": "0x1004",
+  "isa_mode": "default",
+  "max_steps": 256,
+  "registers": {
+    "NG": 0,
+    "ZR": 0,
+    "CY": 0,
+    "OV": 0
+  },
+  "cases": [
+    {
+      "name": "mov",
+      "registers": {
+        "r0": 255
+      },
+      "expect": {
+        "registers": {
+          "r0": 1
+        },
+        "events": []
+      }
+    }
+  ]
+}

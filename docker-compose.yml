@@ -1,0 +1,33 @@
+services:
+  loopback:
+    image: python:3.12-slim
+    command: ["sleep", "infinity"]
+  atlas:
+    build: .
+    init: true
+    command: ["atlas-re", "loader-server"]
+    environment:
+      ATLAS_JAVA_OPTIONS: ${ATLAS_JAVA_OPTIONS:-}
+    depends_on:
+      - loopback
+    network_mode: service:loopback
+    working_dir: /repo
+    volumes:
+      - .:/repo
+  bridge:
+    image: python:3.12-slim
+    depends_on:
+      - loopback
+    network_mode: service:loopback
+    working_dir: /repo
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - .:/repo:ro
+  guard:
+    image: python:3.12-slim
+    network_mode: none
+    working_dir: /repo
+    volumes:
+      - .:/repo:ro
+    command: ["python", "scripts/role_guard.py"]

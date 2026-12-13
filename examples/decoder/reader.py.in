@@ -1,0 +1,29 @@
+"""Synthetic $name reader. Replace the sample layout and update its tests together."""
+from hashlib import sha256
+import struct
+
+from .api import Bank, $imports
+from ..common import IntegrityError
+
+
+MAGIC = b'ATLAS_EXAMPLE_$name\0'
+HEADER = struct.Struct(f'<{len(MAGIC)}sII32s')
+
+
+def parse(data$parameter):
+    if not data.startswith(MAGIC):
+        return None
+    if len(data) < HEADER.size:
+        raise ValueError('truncated header')
+    _, revision, length, checksum = HEADER.unpack_from(data)
+    if revision not in (1, 2) or not length or length != len(data) - HEADER.size:
+        raise ValueError('unknown revision or invalid extent')
+    if sha256(memoryview(data)[HEADER.size:]).digest() != checksum:
+        raise IntegrityError('stored SHA-256 mismatch')
+    # Let the regular pipeline identify the content. The directory uses file offsets.
+    bank = Bank(HEADER.size, length, 'controller.bin', table_offset=len(MAGIC) + 4,
+                autodetect=True, checksum='sha256:' + checksum.hex())
+    return Layout('$name', (bank,), directory=True)
+
+
+$registration

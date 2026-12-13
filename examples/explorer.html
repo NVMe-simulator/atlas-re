@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Atlas RE · Просмотр досье</title>
+<style>
+:root {--ink:#172933;--muted:#546875;--line:#d6e0e1;--paper:#f4f7f7;--green:#006756;--tint:#d9f3eb;
+       --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;color:var(--ink);background:var(--paper);font:15px/1.53 system-ui,sans-serif}
+body:has(dialog[open]) {overflow:hidden}
+header,.row,.actions,nav,.logo,.meta,.line {display:flex;align-items:center;gap:12px}
+header {padding:14px max(5vw,calc((100vw - 1260px)/2));background:#142832;color:#fff;justify-content:space-between}
+.logo {font-weight:730;font-size:21px;letter-spacing:-.7px;line-height:1}
+.logo svg {color:#74e0bd;flex:none}
+.logo span {font-weight:420;letter-spacing:0;font-size:14px;color:#bed1d7;padding-left:13px;border-left:1px solid #536872}
+button,input,select {font:inherit;color:inherit}
+button,input,select,.button {border:1px solid #bdcdcf;background:white;padding:8px 14px;border-radius:7px;max-width:100%}
+button,.button {cursor:pointer;font-size:14px;line-height:1.55;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;overflow-wrap:anywhere}
+button:hover,.button:hover {border-color:var(--green);color:var(--green);background:#f3fbf9}
+:focus-visible {outline:3px solid #e99536;outline-offset:3px}
+button:disabled, button:disabled:hover {cursor:default;color:var(--ink);border-color:var(--line);background:white}
+button.primary {background:var(--green);color:white;border-color:transparent;padding:12px 20px}
+button.primary:hover {background:#075247}
+button.link {padding:0;text-align:left;border:none;color:var(--green);background:transparent}
+button.link:hover {text-decoration:underline}
+header button {background:#21424d;color:white;border-color:#587581}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {line-height:1.24;letter-spacing:-.028em;font-weight:660}
+h1 {font-size:clamp(23px,3vw,34px)}
+h2 {font-size:21px}
+h3 {font-size:17px}
+p+p {margin-top:9px}
+small,.small {font-size:13px}
+.muted,small {color:var(--muted)}
+main {width:min(90%,1260px);margin:32px auto 60px;overflow-wrap:anywhere}
+.actions,.meta,.row {flex-wrap:wrap}
+.line {justify-content:space-between;flex-wrap:wrap}
+.line>* {min-width:0}
+code,pre,.mono,#digest {font:14px/1.58 var(--mono);letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#digest {font-size:12px}
+.welcome {background:#fff;margin:clamp(20px,7vh,105px) auto;padding:clamp(24px,5vw,58px);border:1px solid var(--line);border-radius:16px;max-width:780px}
+.welcome h1 {font-size:clamp(27px,4vw,39px);max-width:600px;margin:12px 0 16px}
+.welcome p {max-width:610px}
+.welcome .actions {margin:30px 0}
+.welcome .small {border-top:1px solid var(--line);padding-top:17px;color:var(--muted)}
+.tag {color:var(--green);font:650 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.badge {display:inline-flex;align-items:center;gap:6px;border-radius:5px;padding:4px 9px;background:var(--tint);color:#005747;
+        white-space:normal;font-weight:650;font-size:12px;max-width:100%;letter-spacing:.01em}
+.caution {background:#fff0d6;color:#81510a}
+.grey {background:#e8eef1;color:#3e5562}
+#status,.error {border-radius:8px;margin:18px 0;padding:14px 18px;background:#fff0ea;color:#993a18;border:1px solid #e8caba}
+#status.busy {background:var(--tint);border-color:#b4d7cf;color:var(--green)}
+#source {margin-bottom:20px}
+#source .meta {margin-top:10px}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stats button {text-align:left;align-items:flex-start;display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:14px 19px;border:1px solid var(--line);border-radius:10px}
+.stats button:hover {border-color:var(--green)}
+.stats strong {font:600 27px/1.25 var(--mono);letter-spacing:-.03em}
+.stats span {color:var(--muted);font-size:14px;font-weight:500}
+nav {border-bottom:1px solid #bdcdcf;padding:0;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+nav button {padding:10px 3px;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);background:transparent}
+nav button[aria-current="page"] {border-color:var(--green);color:var(--green)}
+nav button:hover {background:transparent}
+nav span {font:12px/1 var(--mono);color:var(--muted)}
+#filters {margin:0 0 18px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#search {width:340px;flex:auto;background:#fff}
+.grid {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start;gap:20px}
+.stack {display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.card,.list {border:1px solid var(--line);background:#fff;border-radius:10px;overflow:hidden}
+.card,.item {padding:19px 22px}
+.item+.item {border-top:1px solid var(--line)}
+.item .actions {gap:7px}
+.item button:not(.link) {padding:5px 10px}
+.card h2 {margin-bottom:7px}
+.card .meta,.item .meta {gap:8px}
+details {background:white}
+summary {cursor:pointer;list-style:none;padding:17px 20px;display:flex;gap:14px;align-items:center}
+summary::-webkit-details-marker {display:none}
+summary::before {content:"›";font-size:22px;color:var(--green);line-height:1}
+details[open]>summary::before {transform:rotate(90deg)}
+details[open]>summary {border-bottom:1px solid var(--line)}
+summary:hover {background:#f3faf9}
+summary div {min-width:0;flex:1}
+.body {padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.trace-viewer,.trace-viewer .stack,.steps {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.trace-viewer details {border:1px solid var(--line);border-radius:8px}
+.trace-viewer summary {padding:10px 14px}
+.trace-viewer td {font:13px/1.5 var(--mono);min-width:12ch;max-width:38ch;white-space:pre-wrap;overflow-wrap:anywhere}
+.trace-viewer td.changed {color:var(--green);font-weight:bold;background:#e6f7f0}
+.scenario {font:14px/1.6 var(--mono);min-width:0;flex:1 1 270px}
+.timeline {border-top:1px solid var(--line)}
+.step {display:grid;grid-template-columns:42px minmax(100px,14%) minmax(0,1fr);align-items:baseline;
+       gap:5px 16px;padding:8px;background:white;border-bottom:1px solid var(--line)}
+.step:nth-child(even) {background:#f7fafa}
+.step .link {text-align:left;justify-content:start;font:600 14px/1.5 var(--mono)}
+.step small {text-align:right;font-size:12px}
+.step>code {color:var(--ink)}
+.step>.badge,.event {grid-column:3;justify-self:start}
+.event {display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font-size:13px;max-width:100%}
+.event .badge {font-family:system-ui,sans-serif}
+.event span {min-width:0}
+.body p,.body ul {margin:5px 0 0;max-width:94ch}
+ul {padding-left:22px}
+.proof {padding-left:16px;border-left:3px solid #9ed5c6}
+.proof .actions {margin-top:8px}
+pre {overflow:auto;max-height:62vh;border-radius:8px;margin:8px 0 0;color:#e3edef;background:#152733;white-space:pre;padding:16px;tab-size:4}
+pre.light {white-space:pre-wrap;background:#f0f5f6;color:var(--ink);font-size:13px}
+code {color:#065947}
+.scroll {overflow:auto}
+table {border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:14px}
+th,td {padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top;text-align:left}
+th {background:var(--paper)}
+meter {width:100%;height:13px;accent-color:var(--green);margin:8px 0}
+#more {margin:18px auto;display:flex}
+footer {margin-top:24px;border-top:1px solid var(--line);padding:16px 0;font-size:13px;color:var(--muted)}
+dialog {width:min(1140px,96%);max-width:96vw;max-height:93vh;background:white;color:var(--ink);border:0;border-radius:12px;padding:20px}
+dialog::backdrop {background:#0b1c27a6}
+dialog pre {height:70vh;max-height:70vh;font-size:13px}
+dialog .line {margin-bottom:10px}
+dialog pre span {display:block;width:max-content;min-width:100%}
+dialog pre i {display:inline-block;width:5.5em;color:#95afb9;text-align:right;font-style:normal;padding-right:2em;user-select:none}
+dialog pre .hit {background:#2b574e;color:#b1ffde}
+@media (max-width:780px){
+  .logo span {display:none}
+  .step {grid-template-columns:29px minmax(0,1fr);gap:4px 8px;padding:8px 0}
+  .step>code,.step>.badge,.event {grid-column:2}
+  .trace-viewer table,.trace-viewer tbody {display:block}
+  .trace-viewer thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .trace-viewer tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .trace-viewer td {font-size:12px;padding:4px 6px;min-width:0;max-width:100%}
+  .trace-viewer td:first-child {grid-column:1/-1;background:var(--paper);font-weight:bold}
+  .trace-viewer td:not(:first-child)::before {content:attr(data-caption);display:block;color:var(--muted);font:11px system-ui}
+  summary {flex-wrap:wrap;gap:8px}
+  summary div {flex:1 1 190px}
+  .grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .stats button {padding:12px 14px}
+  .stats strong {font-size:23px}
+  .card,.item,summary,.body {padding:14px}
+  main {margin-top:21px}
+  .actions {gap:6px}
+  .row {gap:8px}
+  nav {gap:3px 14px}
+  nav button {padding:8px 0}
+  .welcome .actions {margin:20px 0}
+  dialog {padding:14px}
+  dialog pre {padding:8px;font-size:12px}
+  dialog pre i {width:4em;padding-right:1em}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M3 8h26M3 16h26M3 24h26"/><g fill="#142832"><circle cx="10" cy="8" r="3.3"/><circle cx="22" cy="16" r="3.3"/><circle cx="14" cy="24" r="3.3"/></g>
+    </svg>
+    Atlas RE <span>Просмотр досье</span>
+  </div>
+  <button id="replace" hidden>Сменить папку</button>
+</header>
+<main>
+  <input id="files" type="file" webkitdirectory multiple hidden>
+  <div id="status" role="status" hidden></div>
+  <section class="welcome" id="start">
+    <div class="tag">Локальный просмотр · simulator.json v3</div>
+    <h1>От алгоритма до инструкции</h1>
+    <p>Откройте готовое досье Atlas. Найдите операцию, проверьте условия и примеры, перейдите к строкам C и ASM.</p>
+    <div class="actions"><button id="open" class="primary">Выбрать папку досье</button></div>
+    <p>Выберите каталог с файлом <code>simulator.json</code>. Для знакомства подойдёт <code>examples/device_fixture</code>.</p>
+    <p class="small">Все файлы остаются на вашем компьютере. Просмотрщик сверяет SHA-256 открываемых материалов с индексом. Для полной проверки используйте <code>./run.py validate ПАПКА</code>.</p>
+  </section>
+  <section id="workspace" hidden>
+    <div id="source"></div>
+    <div id="stats" class="stats"></div>
+    <nav id="nav" aria-label="Разделы досье"></nav>
+    <div id="filters" hidden>
+      <input type="search" id="search" placeholder="Поиск по названию, адресу или тексту" aria-label="Поиск">
+      <select id="group" aria-label="Фильтр"></select>
+      <span class="muted small" id="count" aria-live="polite"></span>
+    </div>
+    <section id="content"></section>
+    <button id="more" hidden>Показать ещё</button>
+    <footer>Файлы открываются только локально. SHA-256 сверяется с предоставленным индексом. Просмотр не запускает код и не проверяет подлинность источника. Полная проверка — <code>./run.py validate ПАПКА</code>.</footer>
+  </section>
+</main>
+<dialog id="reader" aria-labelledby="filename">
+  <div class="line"><strong id="filename" class="mono"></strong><button id="close">Закрыть</button></div>
+  <div id="note" class="small muted"></div>
+  <pre id="text" tabindex="0"></pre>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("ru-RU");
+const hex = n => "0x"+BigInt(n).toString(16);
+const labels = {
+  ftl_mapping:"Адресация FTL", gc:"Сборка мусора", wear_leveling:"Выравнивание износа",
+  slc_cache:"Кэш SLC", scheduling:"Планирование", host_and_cache:"Хост и кэш",
+  rain:"RAIN", reliability:"Надёжность", other:"Другие механизмы"
+};
+const modes = {
+  reviewed:"Разбор с ревью", static:"Статический разбор",
+  blocked:"Доступ к коду ограничен", replay_only:"Локальный тест"
+};
+const guidance = {
+  reviewed:"Откройте механизм, чтобы проверить входы, условия, пример и подтверждающие строки листинга. Статус каждой операции указан отдельно.",
+  static:"В папке сохранены листинги Ghidra. Назначение функций и поведение подсистем требуют отдельного разбора.",
+  blocked:"Доказательной карты кода пока нет. Изучите доступные данные и координаты фрагментов, для которых нужен следующий этап разбора.",
+  replay_only:"Этот набор описывает отдельный переход состояния на конкретном выпуске. Для проверки используйте команду replay."
+};
+function el(tag, cls, text) {
+  const x = document.createElement(tag);
+  if (cls) x.className = cls;
+  if (text !== undefined) x.textContent = text;
+  return x;
+}
+function wrap(cls, ...nodes) {
+  const x = el("div", cls);
+  x.append(...nodes.filter(v => v != null));
+  return x;
+}
+function button(label, fn, cls) {
+  const x = el("button", cls, label);
+  x.addEventListener("click", fn);
+  return x;
+}
+const tag = (text, cls="") => el("span", "badge "+cls, text);
+const label = key => Object.hasOwn(labels, key) ? labels[key] : key;
+const pretty = data => el("pre", "light", JSON.stringify(data, null, 2));
+const code = text => el("code", "", text);
+function message(text="", busy=false) {
+  $("status").className = busy ? "busy" : "";
+  $("status").hidden = !text;
+  $("status").textContent = text;
+}
+function check(test, why) {
+  if (!test) throw new Error(why);
+}
+function directory(fileList) {
+  const files = new Map();
+  for (const f of fileList) {
+    const parts = f.webkitRelativePath.split("/");
+    const key = parts.slice(1).join("/");
+    if (key) files.set(key, f);
+  }
+  check(files.has("simulator.json"), "Выберите папку, в которой непосредственно лежит simulator.json.");
+  return files;
+}
+async function readText(d, path) {
+  const file = d.files.get(path);
+  check(file, "В папке отсутствует "+path);
+  check(file.size <= 128*1024*1024, "Файл больше 128 МиБ. Используйте CLI для просмотра "+path);
+  const buffer = await file.arrayBuffer();
+  if (path !== "simulator.json") {
+    check(crypto.subtle, "В браузере нет поддержки SHA-256 для локальных файлов.");
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
+    const actual = Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+    check(Object.hasOwn(d.index.sha256, path) && actual === d.index.sha256[path], "Не совпадает SHA-256 файла "+path);
+  }
+  return new TextDecoder("utf-8", {fatal:true}).decode(buffer);
+}
+async function json(d, path) {
+  const raw = await readText(d, path);
+  try {
+    return JSON.parse(raw, (key, v, context) => {
+      // Preserve 64-bit integers before the browser rounds them to a double.
+      if (typeof v === "number" && Number.isInteger(v) && !Number.isSafeInteger(v)) {
+        check(context?.source, "Нужен браузер с точным чтением больших чисел JSON.");
+        return context.source;
+      }
+      return v;
+    });
+  } catch (e) {
+    if (e instanceof SyntaxError) throw new Error("Не удалось прочитать JSON в "+path);
+    throw e;
+  }
+}
+async function load(fileList) {
+  const d = {files:directory(fileList)};
+  const x = d.index = await json(d, "simulator.json");
+  check(x?.schema_version === 3 && Object.hasOwn(modes, x.mode) && x.sha256 && x.coverage && x.modules,
+        "Ожидается simulator.json версии 3.");
+  d.root = d.files.get("simulator.json").webkitRelativePath.split("/")[0];
+  const missing = Object.keys(x.sha256).find(k => !d.files.has(k));
+  check(!missing, "Досье неполное. Отсутствует "+missing);
+  d.members = new Map((x.coverage.artifacts ?? []).map(r => [r.id, r]));
+  const doc = x.mechanisms ? await json(d, x.mechanisms) : null;
+  if (doc) check(x.mode === "reviewed" && doc.schema_version === 1,
+                 "Ожидается mechanisms.json версии 1 из проверенного досье.");
+  d.claims = doc ? doc.mechanisms : [];
+  check(Array.isArray(d.claims) && JSON.stringify(x.mechanism_ids ?? []) ===
+        JSON.stringify(d.claims.map(c => c.claim_id)), "Индекс механизмов расходится с файлом данных.");
+  d.cited = new Map();
+  for (const c of d.claims) {
+    for (const p of c.proofs ?? []) {
+      const key = p.module+":"+p.address;
+      if (!d.cited.has(key)) d.cited.set(key, new Set());
+      d.cited.get(key).add(c.claim_id);
+    }
+  }
+  d.experiments = x.experiments ? (await json(d, x.experiments.path)).experiments : [];
+  if (x.experiments?.recording) {
+    const meta = x.experiments.recording;
+    const log = await json(d,meta.path);
+    check(log.schema_version === 1 && log.scope === "recorded_instruction_ranges" &&
+          log.source_sha256 === x.source_sha256 && log.experiments_sha256 === x.sha256[x.experiments.path] &&
+          log.experiments.length === d.experiments.length && log.total_cases === x.experiments.cases,
+          "Запись исполнения относится к другому набору экспериментов.");
+    d.recordings = new Map();
+    let steps=0, events=0, barriers=0, cases=0;
+    log.experiments.forEach((exp,i) => {
+      const s = d.experiments[i];
+      check(exp.module_sha256 === s.module_sha256 && exp.code_sha256 === s.code_sha256 &&
+            BigInt(exp.entry) === BigInt(s.entry) && BigInt(exp.end) === BigInt(s.end) &&
+            exp.cases.length === s.cases.length, "Запись не совпадает с интервалом кода.");
+      exp.cases.forEach((c,j) => {
+        check(c.name === s.cases[j].name && c.trace.length > 0 && c.trace.length <= 1024 &&
+              c.trace[0] === exp.entry && c.stop === exp.end &&
+              c.trace.every(pc => Object.hasOwn(exp.instructions,pc)) &&
+              c.event_steps.length === c.observed.events.length &&
+              c.event_steps.every(k => Number.isInteger(k) && k >= 0 && k < c.trace.length),
+              "Повреждён записанный сценарий.");
+        steps+=c.trace.length;
+        events+=c.event_steps.length;
+        barriers+=c.barriers.length;
+        cases++;
+      });
+      d.recordings.set(s,exp);
+    });
+    check(steps === meta.steps && events === meta.events && barriers === meta.barriers && cases === log.total_cases,
+          "Указанные в индексе счётчики не совпадают с записью.");
+  }
+  d.functions = [];
+  if (x.provenance && Object.keys(x.modules).length) {
+    const source = await json(d, x.provenance);
+    check(source.source_sha256 === x.source_sha256, "provenance.json относится к другому источнику.");
+    const files = new Map();
+    for (const [file, info] of Object.entries(source.evidence)) {
+      const key = info.module+":"+info.address;
+      if (!files.has(key)) files.set(key, {});
+      if (/\.(c|asm)$/.test(file)) files.get(key)[file.split(".").pop()] = info.directory+"/"+file;
+    }
+    for (const [mid, mod] of Object.entries(source.modules)) {
+      for (const [address, fn] of Object.entries(mod.functions)) {
+        const key = mid+":"+address;
+        d.functions.push({key, mid, address, name:fn.name, ranges:fn.ranges,
+          files:files.get(key) ?? {}, claims:Array.from(d.cited.get(key) ?? [])});
+      }
+    }
+  }
+  d.edges = [];
+  for (const [mid, mod] of Object.entries(x.modules)) {
+    if (mod.peer) {
+      for (const call of mod.peer.calls) d.edges.push({mid, peer:mod.peer.module, ...call});
+    }
+  }
+  return d;
+}
+let current, view, matches, cursor, revision = 0, docTicket = 0;
+function closeReader() {
+  docTicket++;
+  $("reader").close();
+  $("text").replaceChildren();
+}
+$("close").onclick = closeReader;
+$("reader").addEventListener("cancel", closeReader);
+function fileButton(ref, text) {
+  return button(text ?? ref, () => readFile(ref));
+}
+async function readFile(ref) {
+  const ticket = ++docTicket;
+  const [path, anchor] = ref.split("#");
+  $("filename").textContent = ref;
+  $("text").replaceChildren();
+  $("note").textContent = "Проверка SHA-256…";
+  $("reader").showModal();
+  try {
+    const content = await readText(current, path);
+    if (ticket !== docTicket) return;
+    const m = anchor && /^L(\d+)(?:-L?(\d+))?$/.exec(anchor);
+    const start = m ? Number(m[1]) : 0, end = m ? Number(m[2] ?? m[1]) : 0;
+    const lines = content.split(/\r?\n/);
+    check(!anchor || (start > 0 && start <= end && end <= lines.length), "Некорректная ссылка на строки.");
+    const info = path === "simulator.json" ? "Исходный индекс" : "SHA-256 совпал с индексом";
+    $("note").textContent = info+(m ? " · Выделены строки "+start+"–"+end : "");
+    const text = $("text");
+    if (lines.length > 20000 && !m) {
+      text.textContent = content;
+    } else {
+      const first = lines.length > 20000 ? Math.max(0, start-150) : 0;
+      const last = lines.length > 20000 ? Math.min(lines.length, end+150) : lines.length;
+      const fragment = document.createDocumentFragment();
+      for (let i=first; i<last; i++) {
+        const line = el("span", i+1 >= start && i+1 <= end ? "hit" : "");
+        line.append(el("i","",i+1), lines[i] || " ");
+        fragment.append(line);
+      }
+      text.append(fragment);
+    }
+    text.scrollLeft = 0;
+    text.scrollTop = 0;
+    text.querySelector(".hit")?.scrollIntoView({block:"center"});
+  } catch (e) {
+    if (ticket === docTicket) $("note").textContent = e.message;
+  }
+}
+function titleNode(name) {
+  const title = el("h1");
+  for (const word of String(name).split(/(?<=[_/-])/)) title.append(word,el("wbr"));
+  return title;
+}
+function table(headers, rows) {
+  const node = el("table");
+  const head = node.createTHead().insertRow();
+  head.append(...headers.map(s=>el("th","",s)));
+  const items = node.createTBody();
+  for (const row of rows) {
+    items.insertRow().append(...row.map(s=>el("td","",s ?? "—")));
+  }
+  return wrap("scroll",node);
+}
+function field(name, value) {
+  const f = wrap("field", el("h3", "", name));
+  if (Array.isArray(value)) {
+    const list = el("ul");
+    for (const item of value) list.append(el("li","",item));
+    f.append(list);
+  } else f.append(el("p","",value));
+  return f;
+}
+function disclosure(title, subtitle, status, fill) {
+  const box = el("details");
+  const head = el("summary");
+  head.append(wrap("",el("strong","",title),el("div","muted small",subtitle)));
+  if (status) head.append(tag(status, status === "inferred" || status === "hypothesis" ? "caution" : "grey"));
+  box.append(head);
+  box.addEventListener("toggle", () => {
+    if (box.open && !box.querySelector(".body")) {
+      const body = wrap("body");
+      try {fill(body)} catch (e) {body.append(el("p","error",e.message))}
+      box.append(body);
+    }
+  });
+  return box;
+}
+function claimRow(c) {
+  const detail = disclosure(c.title, label(c.subsystem)+" · "+c.claim_id, c.status, body => {
+    for (const [key, name] of [["inputs","Входы"],["state","Состояние"],["guard","Условие"],["effects","Изменения"],
+                               ["widths","Разрядность"],["ordering","Порядок"],["consumer","Дальнейшее использование"]]) {
+      const value = c[key];
+      if (key === "consumer" && value?.gap) body.append(field("Граница анализа",value.gap));
+      else if (value) body.append(field(name, key === "consumer" ? Object.values(value) : value));
+    }
+    if (c.example) {
+      const {given, expected, distinguishes} = c.example;
+      body.append(wrap("stack", field("Пример",given), field("Ожидаемый результат",expected),
+                       field("Что отличает этот случай",distinguishes)));
+    }
+    body.append(wrap("",el("h3","","Локальная логика"),el("pre","",c.logic)));
+    body.append(el("h3","","Подтверждающие фрагменты"));
+    for (const p of c.proofs) {
+      const refs = p.evidence.map(ref => fileButton(ref, ref.split("/").pop()));
+      body.append(wrap("proof",code(p.module+":"+p.address+" · "+p.function),
+                  el("p","",p.claim),wrap("actions",...refs)));
+    }
+    body.append(el("small","","Проверка поведения в досье — "+c.behavioral_test));
+  });
+  detail.dataset.claim = c.claim_id;
+  return detail;
+}
+function functionRow(f) {
+  const actions = wrap("actions");
+  if (f.files.asm) actions.append(fileButton(f.files.asm,"ASM"));
+  if (f.files.c) actions.append(fileButton(f.files.c,"C"));
+  if (f.claims.length) actions.append(button("Механизмы ("+f.claims.length+")", () => navigate("claims", "", f.key)));
+  const title = wrap("", code(f.key),el("div","",f.name));
+  if (!f.files.asm) title.append(el("small","","Есть только запись в инвентаризации"));
+  return wrap("item line",title,actions);
+}
+function edgeRow(c) {
+  const left = c.mid+":"+hex(c.site), right = c.peer+":"+hex(c.target);
+  const refs = [fileButton(c.source_asm,"Вызов"), fileButton(c.target_asm,"Вход")];
+  if (c.thunk_target_asm) refs.push(fileButton(c.thunk_target_asm,"Переход"));
+  return wrap("item line",wrap("",code(left+" → "+right+(c.thunk_target ? " → "+hex(c.thunk_target) : "")),
+              el("div","small muted",c.mode+" → "+c.target_mode)), wrap("actions",...refs));
+}
+function moduleRow([mid, bank]) {
+  const name = current.members.get(mid)?.name ?? "";
+  const loader = current.index.coverage.code_scope?.[mid] === "boot_loader";
+  const action = button("Функции ("+fmt(bank.functions)+")", ()=>navigate("functions", mid));
+  const size = fmt(bank.mapped_file_bytes)+" из "+fmt(bank.file_size)+" Б";
+  const meter = el("meter");
+  meter.max = Math.max(1, bank.file_size);
+  meter.value = bank.mapped_file_bytes;
+  meter.setAttribute("aria-label","Байты в карте для "+mid);
+  const items = wrap("stack");
+  for (const r of bank.backed) {
+    items.append(wrap("line",code(hex(r.va)+" … "+hex(BigInt(r.va)+BigInt(r.size)-1n)),
+                      el("span","muted small","В файле от "+hex(r.file_offset)+" · "+fmt(r.size)+" Б")));
+  }
+  const header = wrap("line",wrap("row",el("h3","",mid+" · "+name),loader ? tag("Загрузчик","caution") : null),action);
+  const info = wrap("meta",code(bank.language),tag(bank.load_status,"grey"),el("span","muted small",size));
+  const more = disclosure("Карта адресов", "Байты файла и виртуальные адреса", "", root => {
+    root.append(items,field("SHA-256",bank.sha256));
+    if (bank.peer) root.append(button("Вызовы в "+bank.peer.module, ()=>navigate("edges",mid)));
+  });
+  return wrap("card",header,info,meter,more);
+}
+function traceSteps(exp, row) {
+  const events = row.observed.events;
+  const at = new Map();
+  row.event_steps.forEach((step,i) => {
+    if (!at.has(step)) at.set(step, []);
+    at.get(step).push(i);
+  });
+  const result = wrap("steps");
+  const mode = el("select");
+  mode.setAttribute("aria-label","Показывать шаги");
+  mode.append(new Option("Все шаги","all"),new Option("Обращения к памяти и барьеры","io"),
+              new Option("Только записи","write"));
+  const body = wrap("timeline");
+  const all = row.trace.map((pc,step) => ({pc, step, events:at.get(step) ?? []}));
+  const more = button("Ещё шаги", append);
+  const count = el("small");
+  let items, cursor;
+  function barrier(item) {
+    return row.barriers.some(b => b.instruction === item.pc);
+  }
+  function append() {
+    const page = document.createDocumentFragment();
+    for (const item of items.slice(cursor,cursor+50)) {
+      const ins = exp.instructions[item.pc];
+      const box = wrap("step");
+      const text = ins.instruction.replace(/^\S+\s+\S+\s+/, "");
+      const link = fileButton(ins.ref, item.pc);
+      link.className = "link";
+      link.title = ins.ref;
+      box.append(el("small","mono",fmt(item.step+1)),link,code(text));
+      if (barrier(item)) box.append(tag("Барьер DMB SY","caution"));
+      for (const i of item.events) {
+        const e = events[i];
+        const write = e.op === "write";
+        const detail = wrap("event mono",tag(write ? "Запись" : "Чтение",write ? "" : "grey"),
+                            code(e.address),el("span","",e.hex));
+        detail.title = "Событие с индексом "+i+" · "+e.hex.length/2+" Б";
+        box.append(detail);
+      }
+      page.append(box);
+    }
+    body.append(page);
+    cursor = Math.min(items.length, cursor+50);
+    more.hidden = cursor === items.length;
+    count.textContent = fmt(cursor)+" из "+fmt(items.length);
+  }
+  function filterSteps() {
+    items = all.filter(t => mode.value === "all" ||
+      (mode.value === "io" ? t.events.length || barrier(t) : t.events.some(i => events[i].op === "write")));
+    cursor = 0;
+    body.replaceChildren();
+    append();
+  }
+  mode.addEventListener("change",filterSteps);
+  result.append(wrap("line",el("h3","","Исполненные инструкции"),wrap("actions",mode,count)),body,more);
+  filterSteps();
+  return result;
+}
+function stateView(row) {
+  const values = [];
+  for (const [name,val] of Object.entries(row.observed.registers)) {
+    const before = row.inputs.registers[name], expected = row.expect.registers[name];
+    values.push([name,before == null ? "—" : hex(before),hex(val),expected == null ? "—" : hex(expected)]);
+  }
+  for (const [addr,val] of Object.entries(row.observed.memory)) {
+    const source = Object.entries(row.inputs.memory).find(([start,data]) =>
+      BigInt(addr) >= BigInt(start) && BigInt(addr)-BigInt(start) <= BigInt((data.length-val.length)/2));
+    const offset = source && Number(BigInt(addr)-BigInt(source[0]))*2;
+    values.push([addr, source?.[1].slice(offset,offset+val.length),val,row.expect.memory[addr]]);
+  }
+  if (!values.length) return null;
+  const headers = ["Регистр или адрес","До","После","Ожидалось"];
+  const result = table(headers,values);
+  for (const tr of result.querySelectorAll("tbody tr")) {
+    Array.from(tr.cells).forEach((td,i)=>td.dataset.caption=headers[i]);
+    if (tr.cells[1].textContent !== tr.cells[2].textContent) tr.cells[2].className = "changed";
+  }
+  return result;
+}
+function traceViewer(exp) {
+  const viewer = wrap("trace-viewer");
+  const picker = el("select","scenario");
+  picker.setAttribute("aria-label","Сценарий");
+  exp.cases.forEach((row,i)=>picker.append(new Option(row.name,i)));
+  const query = $("search").value.toLowerCase().trim();
+  const match = exp.cases.findIndex(row=>row.name.toLowerCase().includes(query));
+  picker.selectedIndex = Math.max(0,match);
+  const body = wrap("stack");
+  const previous = button("Назад",()=>{picker.selectedIndex--;render()});
+  const next = button("Далее",()=>{picker.selectedIndex++;render()});
+  function render() {
+    const index = picker.selectedIndex;
+    const c = exp.cases[index];
+    previous.disabled = !index;
+    next.disabled = index === exp.cases.length-1;
+    const chips = wrap("actions", tag(c.status, c.status === "PASSED" ? "" : "grey"),
+      tag("Шагов "+fmt(c.trace.length),"grey"), tag("Обращений "+fmt(c.observed.events.length),"grey"));
+    if (c.barriers.length) chips.append(tag("Барьеров "+fmt(c.barriers.length),"caution"));
+    const input = disclosure("Входы и ожидания","Регистры, память и порядок обращений",null,
+        detail=>detail.append(pretty({inputs:c.inputs,expect:c.expect,watch:c.watch})));
+    const state = stateView(c);
+    body.replaceChildren(chips,...(state ? [state] : []),input,traceSteps(exp,c));
+  }
+  viewer.append(wrap("line",picker,wrap("actions",previous,next)),body);
+  picker.addEventListener("change",render);
+  render();
+  return viewer;
+}
+function experimentRow(s) {
+  const mods = Object.entries(current.index.modules).filter(([id, m]) =>
+    m.sha256 === s.module_sha256 && (!s.module || s.module === id)).map(([id])=>id);
+  const record = current.recordings?.get(s);
+  return disclosure(mods.join(", ")+" · "+s.entry+" → "+s.end,
+      fmt(s.cases.length)+" сценариев · "+(s.isa_mode ?? "default"), record ? "Запись" : "Условия", body => {
+    const {cases, ...common} = s;
+    if (record) {
+      body.append(el("small","","Запись Ghidra из traces.json. Для повторной проверки выполните ./run.py replay ПАПКА."),
+                  traceViewer(record),
+                  disclosure("Условия эксперимента",record.language,null, node=>node.append(pretty(common))));
+    } else {
+      body.append(el("small","","Для записи фактических трасс выполните ./run.py replay ПАПКА --out НОВАЯ_ПАПКА."));
+      body.append(pretty(common));
+      for (const row of cases) body.append(wrap("",el("strong","",row.name),pretty(row)));
+    }
+  });
+}
+function lockedMember(row) {
+  return row?.extraction_issues?.some(issue => issue.reason === "encrypted_member");
+}
+function dataRow(value) {
+  const risk = current.index.coverage.encryption;
+  const suspect = value.needs && risk?.artifacts?.includes(value.artifact);
+  const title = value.kind === "nvme_power_states" ? "Состояния питания NVMe" :
+                value.kind === "update_identity" ? "Выпуск из заголовка" :
+                value.kind === "phison_nvme_fields" ? "Поля NVMe в конфигурации Phison" :
+                value.kind === "firmware_properties" ? "Настройки программы обновления" :
+                value.kind === "phison_parameters" ? "Пары параметров Phison" :
+                value.kind ?? value.member ?? value.name ?? value.artifact;
+  const subtitle = [value.artifact,value.scope ?? value.container ?? value.method,fmt(value.size)+" Б"];
+  if (suspect) subtitle.push("Возможно шифрование");
+  if (value.parent_file_offset != null) subtitle.push(value.parent+" + "+hex(value.parent_file_offset));
+  return disclosure(title, subtitle.filter(Boolean).join(" · "), value.status ?? value.needs, body => {
+    if (value.kind === "update_identity") {
+      body.append(table(["Поле","Смещение","Значение"],value.fields.map(f=>[
+        f.field,hex(f.file_offset),f.value])));
+    } else if (value.kind === "phison_nvme_fields") {
+      body.append(el("small","",value.controller+" · "+value.member+
+        " · Названия и единицы полей предположительны. Выбор конфигурации неизвестен."),
+        table(["Поле","Смещение","Значение","Ед."],value.fields.map(f=>[
+          (f.state == null ? "" : "PS"+f.state+" ")+f.field,hex(f.offset),f.value,f.unit])));
+      if (value.proposed_states) body.append(el("small","","Вариант после наложения маски"),
+        table(["PS","Макс., мкВт","Вход, мкс","Выход, мкс"],value.proposed_states.map(s=>[
+          s.id,s.max_power_uw,s.entry_latency_us,s.exit_latency_us])));
+    } else if (value.kind === "nvme_power_states") {
+      body.append(el("small","","Гипотеза о заводских настройках. Время перехода не определяет задержку NAND."),
+        table(["PS","Рабочее","Макс., мкВт","Вход, мкс","Выход, мкс"], value.states.map(s=>[
+          s.id,s.operational ? "да" : "нет",s.max_power_uw,s.entry_latency_us,s.exit_latency_us])));
+    } else if (value.kind === "firmware_properties") {
+      body.append(el("small","","Поля firmware.properties. Единицы ёмкости в файле не указаны."),
+        table(["Секция","Модель","Тип","capacity"], value.profiles.map(p=>[
+          p.section,p.drive_model,p.firmware_type,p.capacity.join(", ")])));
+    } else if (value.kind === "phison_parameters") {
+      body.append(el("small","","Порядок пар в файле. Назначение ключей пока неизвестно."),
+        table(["№","Ключ","Значение"],value.pairs.map((p,i)=>[i,hex(p.key),hex(p.value)])));
+    } else if (suspect) {
+      const {entropy,profile:p} = current.members.get(value.artifact);
+      if (p.source_windows != null) {
+        body.append(field("Выборка по всему фрагменту",fmt(p.windows)+" из "+fmt(p.source_windows)+" полных окон"));
+      }
+      if (p.sample_offset != null) {
+        body.append(field("Первое окно с "+hex(p.sample_offset),fmt(p.sample_bytes)+" Б в выборке · "+
+          Number(p.sample_entropy).toFixed(5)+" бит/байт"));
+      }
+      body.append(field("Энтропия", Number(entropy).toFixed(5)+" бит/байт"),
+        field("Окна с высокой энтропией", fmt(p.high_entropy_windows)+" из "+fmt(p.windows)+
+              " по "+fmt(p.window_bytes)+" Б"),
+        field("Повторы блоков по 16 Б", fmt(p.repeated_blocks_16b)+
+              ", на тех же позициях внутри секторов — "+fmt(p.repeated_at_same_sector_offset)));
+    } else if (value.needs && lockedMember(current.members.get(value.artifact))) {
+      body.append(field("Защищённое вложение","Для его чтения нужна открытая копия."));
+    } else if (value.needs && risk?.action !== "stop" && /^m[0-9]+$/.test(value.artifact)) {
+      body.append(field("Извлечь из оригинала", "Укажите свой путь к пакету и новое имя файла."),
+        code("./run.py extract ФАЙЛ --member "+value.artifact+" --out inputs/"+value.artifact+".bin"));
+    }
+    body.append(pretty(value));
+  });
+}
+function overview() {
+  const {index:x, claims} = current;
+  const left = wrap("stack"), right = wrap("stack");
+  const risk = x.coverage.encryption;
+  if (risk) {
+    left.append(wrap("card stack", wrap("actions",tag("Возможно шифрование","caution")),
+      el("h2","",risk.action === "stop" ? "Анализ остановлен" : "Часть данных пропущена"),
+      el("p","",fmt(risk.affected_bytes)+" из "+fmt(risk.unresolved_bytes)+
+        " Б неразобранных данных имеют высокую энтропию. Похожую картину дают сжатие и неизвестное кодирование."),
+      el("p","muted",risk.action === "stop" ?
+        "Для продолжения потребуется описание формата, новый декодер или открытый образ." :
+        "Остальные модули можно изучать независимо."),
+      button("Измерения по фрагментам",()=>navigate("data"))));
+  }
+  const source = wrap("card stack", el("h2","","О разборе"),
+    risk?.action === "stop" ? fileButton(x.unknowns,"Причины остановки") : el("p","",guidance[x.mode]));
+  if (x.coverage.artifacts?.some(lockedMember)) {
+    source.append(el("p","","Архив содержит защищённое вложение. Для его чтения нужна открытая копия."));
+  } else if (x.mode === "blocked" && !risk) {
+    source.append(code("./run.py extract ФАЙЛ --targets --out inputs/work"));
+  }
+  if (x.experiments || x.local_replay) source.append(code("./run.py replay ПАПКА"));
+  const saved = x.experiments?.recording;
+  if (saved) source.append(button("Посмотреть трассы · "+fmt(saved.steps)+" шагов",()=>navigate("tests")));
+  right.append(source);
+  const links = wrap("actions");
+  for (const path of ["README.md", x.unknowns, x.structs, x.constants, x.local_replay?.evidence, x.experiments?.path]) {
+    if (path && Object.hasOwn(x.sha256, path)) links.append(fileButton(path));
+  }
+  links.append(fileButton("simulator.json"));
+  right.append(wrap("card stack", el("h2","","Файлы"), links));
+  if (x.coverage.unplaced?.length || x.coverage.unidentified?.length) {
+    right.append(wrap("card stack", el("h2","","Ограничения"),
+      el("p","","Не размещено интервалов — "+fmt(x.coverage.unplaced?.length ?? 0)+
+        ". Назначение не установлено для "+fmt(x.coverage.unidentified?.length ?? 0)+" файлов."),
+      x.unknowns ? fileButton(x.unknowns,"Открытые вопросы") : null));
+  }
+  if (claims.length) {
+    const list = wrap("list");
+    for (const row of x.sections) {
+      const n = claims.filter(c => c.subsystem === row.id).length;
+      const title = n ? button(label(row.id)+"  ·  "+n, ()=>navigate("claims",row.id),"link")
+                      : el("strong","",label(row.id));
+      const refs = wrap("actions",tag(row.status,row.status === "inferred" ? "caution" : "grey"));
+      if (row.document) refs.append(fileButton(row.document, "Глава"));
+      list.append(wrap("item line",title,refs));
+    }
+    left.append(el("h2","","Подсистемы"),list);
+  } else if (current.functions.length) {
+    left.append(el("h2","","Модули"),...Object.entries(x.modules).slice(0,5).map(moduleRow));
+    if (Object.keys(x.modules).length > 5) left.append(button("Все модули",()=>navigate("modules")));
+  } else if (x.observations?.length || x.coverage.targets?.length) {
+    left.append(el("h2","","Доступные данные"),wrap("list",...current.data.slice(0,6).map(dataRow)));
+    if (current.data.length > 6) left.append(button("Все данные",()=>navigate("data")));
+  } else if (x.local_replay) {
+    left.append(wrap("card stack",el("h2","","Локальная проверка"),
+      el("p","",x.local_replay.requires),fileButton(x.local_replay.evidence,"Данные опыта")));
+  } else {
+    left.append(wrap("card stack",el("h2","","Сводка разбора"),fileButton("README.md")));
+  }
+  $("content").replaceChildren(wrap("grid",left,right));
+}
+function settings(d) {
+  const x = d.index;
+  d.data = [...(x.observations ?? []), ...(x.coverage.targets ?? [])];
+  const modules = Object.entries(x.modules);
+  return {
+    claims:{title:"Механизмы", rows:d.claims, render:claimRow,
+            group:c=>c.subsystem, text:c=>JSON.stringify(c)+" "+c.proofs.map(p=>p.module+":"+p.address).join(" ")},
+    functions:{title:"Функции", rows:d.functions, render:functionRow, group:f=>f.mid,
+               text:f=>[f.key, f.name, f.claims.join(" "), f.files.c, f.files.asm].join(" ")},
+    modules:{title:"Модули", rows:modules, render:moduleRow,
+             text:([mid,m])=>[mid, d.members.get(mid)?.name, m.language, m.sha256, hex(m.base)].join(" ")},
+    edges:{title:"Вызовы", rows:d.edges, render:edgeRow, group:r=>r.mid, text:r=>[r.mid+":"+hex(r.site),
+           r.peer+":"+hex(r.target),hex(r.caller), r.thunk_target && hex(r.thunk_target)].join(" ")},
+    data:{title:"Данные", rows:d.data, render:dataRow, group:r=>r.kind ?? r.needs, text:r=>JSON.stringify(r)},
+    tests:{title:"Эксперименты", rows:d.experiments, render:experimentRow, text:r=>JSON.stringify(d.recordings?.get(r) ?? r)}
+  };
+}
+function appendResults() {
+  const config = current.sections[view];
+  const rows = matches.slice(cursor, cursor+50);
+  cursor += rows.length;
+  $("content").firstElementChild.append(...rows.map(config.render));
+  $("more").hidden = cursor >= matches.length;
+}
+function filter() {
+  const config = current.sections[view];
+  const q = $("search").value.trim().toLowerCase();
+  const group = $("group").value;
+  const qualified = /^m\d+:(0x[0-9a-f]{1,16})$/.exec(q);
+  const va = (qualified || /^0x[0-9a-f]{1,16}$/.test(q)) ? BigInt(qualified ? qualified[1] : q) : null;
+  matches = config.rows.filter(row => {
+    if (group && config.group(row) !== group) return false;
+    if (!q) return true;
+    if (view === "functions" && va !== null) {
+      if (qualified && !q.startsWith(row.mid+":")) return false;
+      return row.ranges.some(([a,b])=> BigInt(a) <= va && va < BigInt(b));
+    }
+    return config.text(row).toLowerCase().includes(q);
+  });
+  $("count").textContent = fmt(matches.length)+" из "+fmt(config.rows.length);
+  const list = wrap(view === "modules" ? "stack" : "list");
+  $("content").replaceChildren(list);
+  cursor = 0;
+  if (!matches.length) list.append(el("p","item muted","По этому запросу ничего нет. Уточните адрес или сбросьте фильтр."));
+  appendResults();
+}
+function navigate(id, group="", query="") {
+  view = id;
+  for (const node of $("nav").children) {
+    if (node.dataset.view === id) node.setAttribute("aria-current","page");
+    else node.removeAttribute("aria-current");
+  }
+  $("more").hidden = true;
+  $("filters").hidden = id === "home";
+  if (id === "home") overview();
+  else {
+    const config = current.sections[id];
+    $("search").placeholder = id === "functions" ? "Имя или адрес, например m000:0x1000" : "Поиск по названию, адресу или тексту";
+    $("search").value = query;
+    const groups = config.group ? Array.from(new Set(config.rows.map(config.group))).filter(Boolean) : [];
+    $("group").replaceChildren(new Option("Все группы",""),...groups.map(v=>new Option(label(v),v)));
+    $("group").hidden = !groups.length;
+    $("group").value = group;
+    filter();
+  }
+  if ($("nav").getBoundingClientRect().top < 0) $("nav").scrollIntoView();
+}
+function display(d) {
+  current = d;
+  d.sections = settings(d);
+  const x = d.index;
+  const name = d.members.get("m000")?.name ?? d.root;
+  $("source").replaceChildren(titleNode(name),wrap("meta",tag(modes[x.mode]),
+      tag(x.dossier_status,"caution"),el("span","muted","SHA-256"),el("span","muted",x.source_sha256)));
+  $("source").lastChild.lastChild.id = "digest";
+  const counts = [
+    ["Модули",Object.keys(x.modules).length,"modules"],
+    ["Функции с ASM",x.coverage.functions?.archived_functions ?? 0,"functions"],
+    ["Механизмы",d.claims.length,"claims"],["Сценарии",x.experiments?.cases ?? 0,"tests"]
+  ];
+  if (x.mode === "replay_only") counts.length = 0;
+  else if (!d.functions.length && !d.claims.length) counts.splice(0,4,
+    ["Вложения",d.members.size,"home"],["Наблюдения",x.observations?.length ?? 0,"data"],
+    ["Для разбора",x.coverage.targets?.length ?? 0,"data"],["Модули",Object.keys(x.modules).length,"modules"]);
+  $("stats").hidden = !counts.length;
+  $("stats").replaceChildren(...counts.map(([title,n,id])=>{
+    const ctrl = button("",()=>navigate(id));
+    ctrl.disabled = !n || id==="home";
+    ctrl.append(el("span","",title),el("strong","",fmt(n)));
+    return ctrl;
+  }));
+  function tab(id, text, n=0) {
+    const node = button(text,()=>navigate(id));
+    node.dataset.view = id;
+    if (n) node.append(el("span","",fmt(n)));
+    return node;
+  }
+  $("nav").replaceChildren(tab("home","Обзор"));
+  for (const [k,v] of Object.entries(d.sections)) {
+    if (v.rows.length) $("nav").append(tab(k,v.title,v.rows.length));
+  }
+  $("start").hidden = true;
+  $("workspace").hidden = false;
+  $("replace").hidden = false;
+  navigate("home");
+  window.scrollTo(0,0);
+}
+$("open").onclick = $("replace").onclick = () => $("files").click();
+$("files").onchange = async () => {
+  const files = Array.from($("files").files);
+  $("files").value = "";
+  if (!files.length) return;
+  const token = ++revision;
+  current = null;
+  $("workspace").hidden = $("replace").hidden = true;
+  $("start").hidden = false;
+  message("Чтение досье…",true);
+  try {
+    const data = await load(files);
+    if (token !== revision) return;
+    display(data);
+    message();
+  } catch (e) {
+    if (token !== revision) return;
+    current = null;
+    $("workspace").hidden = $("replace").hidden = true;
+    $("start").hidden = false;
+    message(e.message);
+  }
+};
+$("more").onclick = appendResults;
+$("search").oninput = $("group").onchange = filter;
+</script>
+</body>
+</html>

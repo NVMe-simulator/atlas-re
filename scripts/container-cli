@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+if [ -f /repo/atlas_re/run.py ]; then
+    export PYTHONPATH="/repo${PYTHONPATH:+:$PYTHONPATH}"
+fi
+uid=$(stat -c %u /repo)
+gid=$(stat -c %g /repo)
+if [ "$(id -u)" = 0 ] && [ "$uid" != 0 ]; then
+    export HOME="/tmp/atlas-user-$uid"
+    install -d -m 700 -o "$uid" -g "$gid" "$HOME"
+    exec setpriv --reuid="$uid" --regid="$gid" --clear-groups /opt/atlas-venv/bin/atlas-re "$@"
+fi
+exec /opt/atlas-venv/bin/atlas-re "$@"

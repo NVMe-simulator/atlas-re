@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "source_sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+  "module_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72",
+  "code_sha256": "ce9ed7778e5c1465df27ca585a343f07b993f74127f5fb6128a3273429e93ad4",
+  "entry": "0x94da",
+  "end": "0x94f2",
+  "isa_mode": "default",
+  "max_steps": 24,
+  "registers": {
+    "r14": "0x10100000"
+  },
+  "tables": {
+    "0x80022148": 8
+  },
+  "cases": [
+    {
+      "name": "clear-0",
+      "memory": {
+        "0x10100000": "aa81"
+      },
+      "registers": {
+        "r13": 0
+      },
+      "expect": {
+        "events": [
+          {
+            "op": "read",
+            "address": "0x10100000",
+            "hex": "aa"
+          },
+          {
+            "op": "read",
+            "address": "0x80022148",
+            "hex": "fe"
+          },
+          {
+            "op": "write",
+            "address": "0x10100000",
+            "hex": "aa"
+          }
+        ],
+        "memory": {
+          "0x10100000": "aa81"
+        }
+      }
+    },
+    {
+      "name": "clear-7",
+      "memory": {
+        "0x10100000": "aa81"
+      },
+      "registers": {
+        "r13": 7
+      },
+      "expect": {
+        "events": [
+          {
+            "op": "read",
+            "address": "0x10100000",
+            "hex": "aa"
+          },
+          {
+            "op": "read",
+            "address": "0x8002214f",
+            "hex": "7f"
+          },
+          {
+            "op": "write",
+            "address": "0x10100000",
+            "hex": "2a"
+          }
+        ],
+        "memory": {
+          "0x10100000": "2a81"
+        }
+      }
+    },
+    {
+      "name": "clear-8",
+      "memory": {
+        "0x10100000": "aa81"
+      },
+      "registers": {
+        "r13": 8
+      },
+      "expect": {
+        "events": [
+          {
+            "op": "read",
+            "address": "0x10100001",
+            "hex": "81"
+          },
+          {
+            "op": "read",
+            "address": "0x80022148",
+            "hex": "fe"
+          },
+          {
+            "op": "write",
+            "address": "0x10100001",
+            "hex": "80"
+          }
+        ],
+        "memory": {
+          "0x10100000": "aa80"
+        }
+      }
+    },
+    {
+      "name": "clear-13",
+      "memory": {
+        "0x10100000": "aa81"
+      },
+      "registers": {
+        "r13": 13
+      },
+      "expect": {
+        "events": [
+          {
+            "op": "read",
+            "address": "0x10100001",
+            "hex": "81"
+          },
+          {
+            "op": "read",
+            "address": "0x8002214d",
+            "hex": "df"
+          },
+          {
+            "op": "write",
+            "address": "0x10100001",
+            "hex": "81"
+          }
+        ],
+        "memory": {
+          "0x10100000": "aa81"
+        }
+      }
+    },
+    {
+      "name": "clear-15",
+      "memory": {
+        "0x10100000": "aa81"
+      },
+      "registers": {
+        "r13": 15
+      },
+      "expect": {
+        "events": [
+          {
+            "op": "read",
+            "address": "0x10100001",
+            "hex": "81"
+          },
+          {
+            "op": "read",
+            "address": "0x8002214f",
+            "hex": "7f"
+          },
+          {
+            "op": "write",
+            "address": "0x10100001",
+            "hex": "01"
+          }
+        ],
+        "memory": {
+          "0x10100000": "aa01"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Family observations for ranking hypotheses. Ghidra probe decides the map.
+families:
+  - match: SM2258
+    languages: [ARCompact, ARCv2, ARC32]
+  - match: Cortex
+    languages: [ARM]

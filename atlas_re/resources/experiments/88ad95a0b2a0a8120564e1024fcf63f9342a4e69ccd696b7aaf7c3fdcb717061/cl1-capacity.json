@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "source_sha256": "88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061",
+  "module_sha256": "c9cff2253780fe1dc7c80ca47fe00fc0d9146d1c17a5476a5212ab72efc6c03d",
+  "entry": "0x170c8",
+  "end": "0x17186",
+  "code_sha256": "5de15a89bdb4a75ce4f3c32046f3dbe215964ca164515451eb37057175940371",
+  "isa_mode": "thumb",
+  "max_steps": 60,
+  "registers": {
+    "NG": 0,
+    "ZR": 0,
+    "CY": 0,
+    "OV": 0,
+    "lr": 94599
+  },
+  "memory": {},
+  "cases": [
+    {
+      "name": "capacity-0x0",
+      "memory": {
+        "0x267e0": "00000000"
+      },
+      "expect": {
+        "registers": {
+          "r0": 0
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dd40b0",
+      "memory": {
+        "0x267e0": "b040dd01"
+      },
+      "expect": {
+        "registers": {
+          "r0": 0
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dd40b1",
+      "memory": {
+        "0x267e0": "b140dd01"
+      },
+      "expect": {
+        "registers": {
+          "r0": 1
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dd40b2",
+      "memory": {
+        "0x267e0": "b240dd01"
+      },
+      "expect": {
+        "registers": {
+          "r0": 1
+        }
+      }
+    },
+    {
+      "name": "capacity-0x2cbb7b0",
+      "memory": {
+        "0x267e0": "b0b7cb02"
+      },
+      "expect": {
+        "registers": {
+          "r0": 1
+        }
+      }
+    },
+    {
+      "name": "capacity-0x2cbb7b1",
+      "memory": {
+        "0x267e0": "b1b7cb02"
+      },
+      "expect": {
+        "registers": {
+          "r0": 2
+        }
+      }
+    },
+    {
+      "name": "capacity-0x2cbb7b2",
+      "memory": {
+        "0x267e0": "b2b7cb02"
+      },
+      "expect": {
+        "registers": {
+          "r0": 2
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3ba2eb0",
+      "memory": {
+        "0x267e0": "b02eba03"
+      },
+      "expect": {
+        "registers": {
+          "r0": 2
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3ba2eb1",
+      "memory": {
+        "0x267e0": "b12eba03"
+      },
+      "expect": {
+        "registers": {
+          "r0": 3
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3ba2eb2",
+      "memory": {
+        "0x267e0": "b22eba03"
+      },
+      "expect": {
+        "registers": {
+          "r0": 3
+        }
+      }
+    },
+    {
+      "name": "capacity-0x5971cb0",
+      "memory": {
+        "0x267e0": "b01c9705"
+      },
+      "expect": {
+        "registers": {
+          "r0": 3
+        }
+      }
+    },
+    {
+      "name": "capacity-0x5971cb1",
+      "memory": {
+        "0x267e0": "b11c9705"
+      },
+      "expect": {
+        "registers": {
+          "r0": 4
+        }
+      }
+    },
+    {
+      "name": "capacity-0x5971cb2",
+      "memory": {
+        "0x267e0": "b21c9705"
+      },
+      "expect": {
+        "registers": {
+          "r0": 4
+        }
+      }
+    },
+    {
+      "name": "capacity-0x7740ab0",
+      "memory": {
+        "0x267e0": "b00a7407"
+      },
+      "expect": {
+        "registers": {
+          "r0": 4
+        }
+      }
+    },
+    {
+      "name": "capacity-0x7740ab1",
+      "memory": {
+        "0x267e0": "b10a7407"
+      },
+      "expect": {
+        "registers": {
+          "r0": 5
+        }
+      }
+    },
+    {
+      "name": "capacity-0x7740ab2",
+      "memory": {
+        "0x267e0": "b20a7407"
+      },
+      "expect": {
+        "registers": {
+          "r0": 5
+        }
+      }
+    },
+    {
+      "name": "capacity-0x950f8b0",
+      "memory": {
+        "0x267e0": "b0f85009"
+      },
+      "expect": {
+        "registers": {
+          "r0": 5
+        }
+      }
+    },
+    {
+      "name": "capacity-0x950f8b1",
+      "memory": {
+        "0x267e0": "b1f85009"
+      },
+      "expect": {
+        "registers": {
+          "r0": 6
+        }
+      }
+    },
+    {
+      "name": "capacity-0x950f8b2",
+      "memory": {
+        "0x267e0": "b2f85009"
+      },
+      "expect": {
+        "registers": {
+          "r0": 6
+        }
+      }
+    },
+    {
+      "name": "capacity-0xb2de6b0",
+      "memory": {
+        "0x267e0": "b0e62d0b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 6
+        }
+      }
+    },
+    {
+      "name": "capacity-0xb2de6b1",
+      "memory": {
+        "0x267e0": "b1e62d0b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 7
+        }
+      }
+    },
+    {
+      "name": "capacity-0xb2de6b2",
+      "memory": {
+        "0x267e0": "b2e62d0b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 7
+        }
+      }
+    },
+    {
+      "name": "capacity-0xd0ad4b0",
+      "memory": {
+        "0x267e0": "b0d40a0d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 7
+        }
+      }
+    },
+    {
+      "name": "capacity-0xd0ad4b1",
+      "memory": {
+        "0x267e0": "b1d40a0d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 8
+        }
+      }
+    },
+    {
+      "name": "capacity-0xd0ad4b2",
+      "memory": {
+        "0x267e0": "b2d40a0d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 8
+        }
+      }
+    },
+    {
+      "name": "capacity-0xdf94bb0",
+      "memory": {
+        "0x267e0": "b04bf90d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 8
+        }
+      }
+    },
+    {
+      "name": "capacity-0xdf94bb1",
+      "memory": {
+        "0x267e0": "b14bf90d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 9
+        }
+      }
+    },
+    {
+      "name": "capacity-0xdf94bb2",
+      "memory": {
+        "0x267e0": "b24bf90d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 9
+        }
+      }
+    },
+    {
+      "name": "capacity-0xee7c2b0",
+      "memory": {
+        "0x267e0": "b0c2e70e"
+      },
+      "expect": {
+        "registers": {
+          "r0": 9
+        }
+      }
+    },
+    {
+      "name": "capacity-0xee7c2b1",
+      "memory": {
+        "0x267e0": "b1c2e70e"
+      },
+      "expect": {
+        "registers": {
+          "r0": 10
+        }
+      }
+    },
+    {
+      "name": "capacity-0xee7c2b2",
+      "memory": {
+        "0x267e0": "b2c2e70e"
+      },
+      "expect": {
+        "registers": {
+          "r0": 10
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1bf244b0",
+      "memory": {
+        "0x267e0": "b044f21b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 10
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1bf244b1",
+      "memory": {
+        "0x267e0": "b144f21b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 11
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1bf244b2",
+      "memory": {
+        "0x267e0": "b244f21b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 11
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dcf32b0",
+      "memory": {
+        "0x267e0": "b032cf1d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 11
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dcf32b1",
+      "memory": {
+        "0x267e0": "b132cf1d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 12
+        }
+      }
+    },
+    {
+      "name": "capacity-0x1dcf32b2",
+      "memory": {
+        "0x267e0": "b232cf1d"
+      },
+      "expect": {
+        "registers": {
+          "r0": 12
+        }
+      }
+    },
+    {
+      "name": "capacity-0x37e436b0",
+      "memory": {
+        "0x267e0": "b036e437"
+      },
+      "expect": {
+        "registers": {
+          "r0": 12
+        }
+      }
+    },
+    {
+      "name": "capacity-0x37e436b1",
+      "memory": {
+        "0x267e0": "b136e437"
+      },
+      "expect": {
+        "registers": {
+          "r0": 13
+        }
+      }
+    },
+    {
+      "name": "capacity-0x37e436b2",
+      "memory": {
+        "0x267e0": "b236e437"
+      },
+      "expect": {
+        "registers": {
+          "r0": 13
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3b9e12b0",
+      "memory": {
+        "0x267e0": "b0129e3b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 13
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3b9e12b1",
+      "memory": {
+        "0x267e0": "b1129e3b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 14
+        }
+      }
+    },
+    {
+      "name": "capacity-0x3b9e12b2",
+      "memory": {
+        "0x267e0": "b2129e3b"
+      },
+      "expect": {
+        "registers": {
+          "r0": 14
+        }
+      }
+    },
+    {
+      "name": "capacity-0x6fc81ab0",
+      "memory": {
+        "0x267e0": "b01ac86f"
+      },
+      "expect": {
+        "registers": {
+          "r0": 14
+        }
+      }
+    },
+    {
+      "name": "capacity-0x6fc81ab1",
+      "memory": {
+        "0x267e0": "b11ac86f"
+      },
+      "expect": {
+        "registers": {
+          "r0": 15
+        }
+      }
+    },
+    {
+      "name": "capacity-0x6fc81ab2",
+      "memory": {
+        "0x267e0": "b21ac86f"
+      },
+      "expect": {
+        "registers": {
+          "r0": 15
+        }
+      }
+    },
+    {
+      "name": "capacity-0x7fffffff",
+      "memory": {
+        "0x267e0": "ffffff7f"
+      },
+      "expect": {
+        "registers": {
+          "r0": 15
+        }
+      }
+    },
+    {
+      "name": "capacity-0x80000000",
+      "memory": {
+        "0x267e0": "00000080"
+      },
+      "expect": {
+        "registers": {
+          "r0": 15
+        }
+      }
+    },
+    {
+      "name": "capacity-0xffffffff",
+      "memory": {
+        "0x267e0": "ffffffff"
+      },
+      "expect": {
+        "registers": {
+          "r0": 15
+        }
+      }
+    }
+  ],
+  "tables": {
+    "0x176dc": 4,
+    "0x17a94": 60
+  }
+}

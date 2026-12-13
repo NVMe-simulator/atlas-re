@@ -1,0 +1,408 @@
+{
+  "5b070fd6aeed3ed933f59b7fec0cc1a1292501e04e1abfee11f1290129414db8": {
+    "member": "ATH1CABC.bin",
+    "member_sha256": "9ba1f59a25865693249fb2c1dad5ac3b9b127e075f02691b02dd2f961eaae873",
+    "evidence_sha256": "85838b9941c3b2dd813a1d35bf85726a1934d9b294d7154154a0e907bb26b5da",
+    "model": "Firmware update for SCY SMM7BEG25600D 256GB NVMe SSD",
+    "source": "https://cdn.fwupd.org/downloads/5b070fd6aeed3ed933f59b7fec0cc1a1292501e04e1abfee11f1290129414db8-smm7beg25600d.cab",
+    "program": "queue",
+    "scope": "ARM code from dispatch through enqueue or port write, plus the conditional scheduler call through dequeue and publication. Port acknowledgement and downstream NAND execution are outside the replay.",
+    "effect": "If the port is busy, new descriptors append to the deferred list. A newly dispatched descriptor can bypass the pending list when the port is free. The scheduler takes the oldest queued descriptor at the next available service. Its port write sets bit 0.",
+    "conditions": "Single-threaded local state, with external acknowledgement only between steps. Slots 0..1023, dispatch types 0x1e or 0x20, publication types 0x1e and 0x41. The 0xfffe link guard leaves the descriptor marked and skips both enqueue and publication.",
+    "coordinates": "member_offset = bank_file_offset + va; bank_file_offset = 4096",
+    "evidence": {
+      "publish_and_enqueue": {
+        "member_offset": 28968,
+        "size": 256,
+        "va": 24872
+      },
+      "queue_literals": {
+        "member_offset": 30508,
+        "size": 28,
+        "va": 26412
+      },
+      "scheduler_call": {
+        "member_offset": 53804,
+        "size": 16,
+        "va": 49708
+      },
+      "scheduler_literal": {
+        "member_offset": 54108,
+        "size": 4,
+        "va": 50012
+      },
+      "drain_table_literal": {
+        "member_offset": 74276,
+        "size": 4,
+        "va": 70180
+      },
+      "drain_and_literals": {
+        "member_offset": 75332,
+        "size": 168,
+        "va": 71236
+      },
+      "dispatch_table_literal": {
+        "member_offset": 82128,
+        "size": 4,
+        "va": 78032
+      },
+      "diagnostic_slot_literal": {
+        "member_offset": 82180,
+        "size": 4,
+        "va": 78084
+      },
+      "dispatch_port_literal": {
+        "member_offset": 82208,
+        "size": 4,
+        "va": 78112
+      },
+      "dispatch": {
+        "member_offset": 82492,
+        "size": 176,
+        "va": 78396
+      },
+      "dispatch_type_literal": {
+        "member_offset": 82692,
+        "size": 4,
+        "va": 78596
+      }
+    },
+    "source_file": "smm7beg25600d.cab",
+    "source_sha256": "5b070fd6aeed3ed933f59b7fec0cc1a1292501e04e1abfee11f1290129414db8",
+    "requires": "unicorn==2.1.4",
+    "example_ru": "Занятый порт: добавить дескриптор в хвост. Свободный порт при новом поступлении: выдать сразу, даже если список непуст. Опрос при свободном порте снимает голову. Пример: занять порт → принять 3 → освободить → принять 10 → опросить → освободить → опросить. В порт уходят **10, 3**. Это выдача, а не завершение I/O."
+  },
+  "bdad0abd21555319673ac807b1e75d266a19041ef35941514cf2b8af859ed3da": {
+    "member": "18682621.bin",
+    "member_sha256": "66049901c0adce90c40f7d3a9cc9637227592d157eb6953b4e5ed44ce3b2c553",
+    "evidence_sha256": "b8e035ff6e5bf5fdcd89df27a93125727d2f757103c3642f4bc9c924aa724156",
+    "model": "Dell SM2P41D3 ADATA 256GB 512GB 1024GB SSD Firmware Update",
+    "source": "https://cdn.fwupd.org/downloads/bdad0abd21555319673ac807b1e75d266a19041ef35941514cf2b8af859ed3da-41D3_256GB_512GB_1024GB_FWupdate_114550_18682621_26062026.cab",
+    "program": "smi",
+    "scope": "Controller fields and local list status/writes only. The caller clears the reply. Host DMA, hardware configuration values, command completion and namespace allocation were outside this replay.",
+    "effect": "OACS bit 3 selects configured NN or one. SQES/CQES encode 64-byte submission and 16-byte completion entries. MAXCMD is the configured 16-bit field. NN is the advertised highest NSID. After the local range and option checks, enumeration uses the low byte of the saved starting NSID and emits higher selected IDs in increasing order.",
+    "conditions": "The caller selected CNS 1, 2, 7 or 0x10 and supplied a writable reply page. Namespace enumeration covers 0..8 configured IDs backed by eight file-verified one-hot bytes. The namespace context accessor return and saved caller arguments are supplied. Local CNS 0x10 check tests OACS bit 3. Configuration bit 0 at +0x2ae gates the starting-NSID range check.",
+    "coordinates": "All cited instruction offsets are relative to the extracted firmware member. The replay preserves relative literal distances without assigning a hardware VA to the overlay.",
+    "evidence": {
+      "controller_fields": {
+        "member_offset": 475788,
+        "size": 34
+      },
+      "namespace_list": {
+        "member_offset": 476406,
+        "size": 106
+      },
+      "config_literal": {
+        "member_offset": 476988,
+        "size": 4
+      },
+      "table_literal": {
+        "member_offset": 476992,
+        "size": 4
+      },
+      "reply_slot_literal": {
+        "member_offset": 476976,
+        "size": 4
+      },
+      "mask_table": {
+        "member_offset": 297496,
+        "size": 8
+      }
+    },
+    "source_file": "18682621.cab",
+    "source_sha256": "bdad0abd21555319673ac807b1e75d266a19041ef35941514cf2b8af859ed3da",
+    "requires": "unicorn==2.1.4",
+    "example_ru": "Identify Controller: для OACS=0, настроенного NN=3, MAXCMD=4660 значение NN в ответе — 1. При OACS=8 оно равно 3. Список: при NN=4, начальном NSID=1, активной маске 5 и выделенной маске 10 получаются [3] для CNS=2 и [2, 4] для CNS=16 при OACS=8. Это содержимое буфера до DMA."
+  },
+  "df871b901f9a18146cbda36697554f51592e567d4921843d6a252235c3902716": {
+    "member": "MicroCode.bin",
+    "member_sha256": "fa5ece1600237606f395df76eef930f3b2c6bb13dd9e0f60dc82fa56a61c2eae",
+    "evidence_sha256": "f076f05565b00d4fec77daa30e144550726bf8b8f25b465cabdb0f9ffd9b2ca5",
+    "model": "SCY SMSYNAG51200D 512GB NVMe SSD",
+    "source": "https://cdn.fwupd.org/downloads/df871b901f9a18146cbda36697554f51592e567d4921843d6a252235c3902716-SM2268XT2-NVMe-Z0506C00-512GB.cab",
+    "program": "smi",
+    "scope": "Controller fields and local list status/writes only. The caller clears the reply. Host DMA, hardware configuration values, command completion and namespace allocation were outside this replay.",
+    "effect": "OACS bit 3 selects configured NN or one. SQES/CQES encode 64-byte submission and 16-byte completion entries. MAXCMD is the configured 16-bit field. NN is the advertised highest NSID. After the local range and option checks, enumeration uses the low byte of the saved starting NSID and emits higher selected IDs in increasing order.",
+    "conditions": "The caller selected CNS 1, 2, 7 or 0x10 and supplied a writable reply page. Namespace enumeration covers 0..8 configured IDs backed by eight file-verified one-hot bytes. The namespace context accessor return and saved caller arguments are supplied. Local CNS 0x10 check tests OACS bit 3. Configuration bit 0 at +0x2ae gates the starting-NSID range check.",
+    "coordinates": "All cited instruction offsets are relative to the extracted firmware member. The replay preserves relative literal distances without assigning a hardware VA to the overlay.",
+    "evidence": {
+      "controller_fields": {
+        "member_offset": 476572,
+        "size": 34
+      },
+      "namespace_list": {
+        "member_offset": 477278,
+        "size": 106
+      },
+      "config_literal": {
+        "member_offset": 477884,
+        "size": 4
+      },
+      "table_literal": {
+        "member_offset": 477888,
+        "size": 4
+      },
+      "reply_slot_literal": {
+        "member_offset": 477872,
+        "size": 4
+      },
+      "mask_table": {
+        "member_offset": 297508,
+        "size": 8
+      }
+    },
+    "source_file": "smsynag51200d.cab",
+    "source_sha256": "df871b901f9a18146cbda36697554f51592e567d4921843d6a252235c3902716",
+    "requires": "unicorn==2.1.4",
+    "example_ru": "Identify Controller: для OACS=0, настроенного NN=3, MAXCMD=4660 значение NN в ответе — 1. При OACS=8 оно равно 3. Список: при NN=4, начальном NSID=1, активной маске 5 и выделенной маске 10 получаются [3] для CNS=2 и [2, 4] для CNS=16 при OACS=8. Это содержимое буфера до DMA."
+  },
+  "6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef": {
+    "member": "MicroCode_61401002_512G.bin",
+    "member_sha256": "5a9dfc6ad739cc856935739c063c21acbe2f33a504694e641525aca87460ec87",
+    "evidence_sha256": "c4c3a1542eb1a9d266cd13f359bf300c717c0069a5720d9c6f26d5be28e4d100",
+    "model": "KS 68XT2 B6Q 512GB NVMe SSD Firmware For Dell",
+    "source": "https://cdn.fwupd.org/downloads/6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef-B6Q_Dell_OEM_61401002_512G.cab",
+    "program": "smi",
+    "scope": "Controller fields and local list status/writes only. The caller clears the reply. Host DMA, hardware configuration values, command completion and namespace allocation were outside this replay.",
+    "effect": "Configured NN. SQES/CQES encode 64-byte submission and 16-byte completion entries. MAXCMD is the configured 16-bit field. NN is the advertised highest NSID. After the local range and option checks, enumeration uses the low byte of the saved starting NSID and emits higher selected IDs in increasing order.",
+    "conditions": "The caller selected CNS 1, 2, 7 or 0x10 and supplied a writable reply page. Namespace enumeration covers 0..8 configured IDs backed by eight file-verified one-hot bytes. The namespace context accessor return and saved caller arguments are supplied. Upstream pre-validator at member 0x73cc6..0x73cda branches to status 2 at 0x73d94 for CNS 0x10 with OACS bit 3 clear. The list writer checks the starting NSID against the configured limit.",
+    "coordinates": "All cited instruction offsets are relative to the extracted firmware member. The replay preserves relative literal distances without assigning a hardware VA to the overlay.",
+    "evidence": {
+      "controller_fields": {
+        "member_offset": 473278,
+        "size": 24
+      },
+      "namespace_list": {
+        "member_offset": 473886,
+        "size": 74
+      },
+      "config_literal": {
+        "member_offset": 474528,
+        "size": 4
+      },
+      "table_literal": {
+        "member_offset": 474532,
+        "size": 4
+      },
+      "reply_slot_literal": {
+        "member_offset": 474520,
+        "size": 4
+      },
+      "mask_table": {
+        "member_offset": 395880,
+        "size": 8
+      }
+    },
+    "source_file": "61401002.cab",
+    "source_sha256": "6d86fe711c9fb29860f125a68db27f81cc93003d2e1a5b9993825cddefb23bef",
+    "requires": "unicorn==2.1.4",
+    "example_ru": "Identify Controller: для OACS=0, настроенного NN=3, MAXCMD=4660 значение NN в ответе — 3. При OACS=8 оно равно 3. Список: при NN=4, начальном NSID=1, активной маске 5 и выделенной маске 10 получаются [3] для CNS=2 и [2, 4] для CNS=16 при OACS=8. Это содержимое буфера до DMA."
+  },
+  "88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061": {
+    "model": "SSSTC CL1 NVMe CR22002",
+    "source_file": "CR22002_428.cab",
+    "source_sha256": "88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061",
+    "member": "CR22002.bin",
+    "member_sha256": "28c68a4ee2b7f2a0f231383d6cb503708cf6d2f113a5b40eaed0fb5185bee946",
+    "program": "cl1",
+    "source": "https://cdn.fwupd.org/downloads/88ad95a0b2a0a8120564e1024fcf63f9342a4e69ccd696b7aaf7c3fdcb717061-CR22002_428.cab",
+    "evidence_sha256": "8d9790e680a02424f84212a50abbe0b4ec6f3899e12f7962f7474a03e70ecf68",
+    "requires": "unicorn==2.1.4",
+    "scope": "Starts at the capacity classifier or at the population of the model-number field in the Identify Controller handler. Inputs are a synthetic uint32 capacity word and two revision-prefix bytes. Device configuration and transport completion are outside the replay.",
+    "effect": "The classifier returns the number of thresholds less than or equal to the uint32 input. CR/CS/CT or E9 select CL1-3D/CL1-4D/CL1-8D; the default is CL1SSD. The handler copies exactly 40 space-padded bytes to Identify Controller offsets 24..63.",
+    "conditions": "Synthetic capacity word and revision prefix; two Thumb banks.",
+    "example_ru": "Префикс CR: увеличение слова ёмкости с 468862128 до 468862129 меняет поле модели с SSSTC CL1-3D240 на SSSTC CL1-3D256.",
+    "evidence": {
+      "copy": {
+        "va": 50004,
+        "member_offset": 181076,
+        "size": 22
+      },
+      "classify": {
+        "va": 94408,
+        "member_offset": 422088,
+        "size": 190
+      },
+      "format": {
+        "va": 94604,
+        "member_offset": 422284,
+        "size": 200
+      },
+      "capacity_pointer": {
+        "va": 95964,
+        "member_offset": 423644,
+        "size": 4
+      },
+      "thresholds_and_pointers": {
+        "va": 96916,
+        "member_offset": 424596,
+        "size": 68
+      },
+      "write_reply": {
+        "va": 97540,
+        "member_offset": 425220,
+        "size": 18
+      },
+      "labels": {
+        "va": 106340,
+        "member_offset": 434020,
+        "size": 96
+      }
+    }
+  },
+  "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c": {
+    "model": "Crucial MX500 M3CR023",
+    "source_file": "MX500_M3CR023_update.iso",
+    "source_sha256": "98c38c4d9fe8ef7398cf9d71cb8c9199fc7645627d2984a399af72ea92a8ae3c",
+    "member": "opt/firmware/M3CR023/1.bin",
+    "member_sha256": "2f338f09ac69295371dc52d765bc8d3a579da04d86b8121df1bf55038fdd1e72",
+    "program": "mx500",
+    "evidence_sha256": "c32752ca08dfcd724c0a3f7584d0ad05c02af50583260abc02a850bb6afafd80",
+    "requires": "PyGhidra 3.2 / Ghidra 12.2 / ARCompact LE (Atlas Docker image)",
+    "scope": "Mode 36, ordinary list only; helper 0x93c0 returns a supplied bit. End before fallback. Strict unsigned minimum, first equal score retained; GC victim identity not established. Identify writes only, not host transfer.",
+    "effect": "First eligible unsigned minimum in the ordinary linked list. ATA Identify capacity clamp in words 60–61 but not 100–101.",
+    "conditions": "Helper result injected; no execution of alternate list, fallback, erase or DMA.",
+    "example_ru": "Цепочка 0 → 1 → 2 с оценками 0, 5, 5: индекс 0 исключён, выбран 1. Для 2 → 1 → 0 выбран 2. Назначение оценки как числа валидных страниц не установлено. Ёмкость 268435456 записывается как 268435455 в словах 60–61 и без ограничения в 100–101.",
+    "evidence": {
+      "index_scan": {
+        "va": 2147827522,
+        "member_offset": 345954,
+        "size": 174
+      },
+      "identify": {
+        "va": 2147637848,
+        "member_offset": 156280,
+        "size": 30
+      }
+    }
+  },
+  "ab50f21aab86352d734d1982eaa30f7cfbd496f494825b760112cd886257619f": {
+    "model": "Samsung 830",
+    "source": "https://semiconductor.samsung.com/resources/software-resources/Samsung_SSD_830_CXM03B1Q.iso",
+    "source_file": "Samsung_SSD_830_CXM03B1Q.iso",
+    "source_sha256": "ab50f21aab86352d734d1982eaa30f7cfbd496f494825b760112cd886257619f",
+    "member": "CXM03B1Q.normalized.bin",
+    "member_sha256": "e5ccbea77c48b535525cf394240f454c00aaba1928707fad8dd060b9c38fb5ba",
+    "transport_member": "samsung/DSRD/FW/CXM03B1Q/CXM03B1Q.enc",
+    "transport_sha256": "0799a3352871b4812219e17aab0a4f1f90e3f83828de7409e11fbe8e66d30690",
+    "program": "cxm_irq",
+    "requires": "Python 3.11+ / Unicorn 2.1.4",
+    "scope": "IRQ entry after register save, before executing the indirect handler.",
+    "conditions": "Read one synthetic 32-bit IRQ status word with fixed dispatch table addresses. Stop at the indirect branch target.",
+    "effect": "A nonzero status selects the handler indexed by the count of leading zeros. Zero status stays on a self-branch after one read.",
+    "coordinates": "Offsets in the normalized member; local VA = offset - 0x8000",
+    "example_ru": "При маске 0x80000001 выбирается обработчик №0, при маске 1 — №31. Нулевая маска зацикливается без повторного чтения.",
+    "evidence_sha256": "c3c226bd40e94ccea04bdc4c7141aa93d38f16c92ddad243ff26b9506be1c053",
+    "evidence": {
+      "dispatch": {
+        "va": 104,
+        "member_offset": 32872,
+        "size": 36
+      },
+      "literals": {
+        "va": 620,
+        "member_offset": 33388,
+        "size": 16
+      }
+    }
+  },
+  "3e1dc64a4bf313ba8891191f228156ed3cd96549f9f8415a32b7a5a802974df1": {
+    "model": "Samsung 850 PRO",
+    "source": "https://semiconductor.samsung.com/resources/software-resources/Samsung_SSD_850_PRO_EXM04B6Q_Win.iso",
+    "source_file": "Samsung_SSD_850_PRO_EXM04B6Q_Win.iso",
+    "source_sha256": "3e1dc64a4bf313ba8891191f228156ed3cd96549f9f8415a32b7a5a802974df1",
+    "member": "EXM04B6Q_10170217.bin",
+    "member_sha256": "49067b306f34758d757858c9298d3e4c3f7695fac72595ab42a0a3dfede8c7fb",
+    "transport_member": "root/fumagician/EXM04B6Q.enc",
+    "transport_sha256": "0e37668d3320b06c442a66735190071ec47bcbc90cb3da31231c0f142ba34b5b",
+    "program": "exm_overlap",
+    "requires": "Python 3.11+ / Unicorn 2.1.4",
+    "scope": "MEX4 variant 10170217, positive nonwrapping lengths; stable descriptors, read-only snapshot of the two bitmap words. The meaning of type 0x61 and the downstream action are not established.",
+    "conditions": "Hold 64 synthetic descriptors and their active bitmap stable throughout one scan. Use a positive nonwrapping query length.",
+    "effect": "Visit active slots in descending bit order within each word. Compare ranges in groups of eight and observe the return or the wait branch.",
+    "coordinates": "Offsets in the normalized member; local VA = offset - 0x14000",
+    "example_ru": "Запрос (начало 0, длина 1) отмечает конфликт с записью (7,1), но не (8,1). Порядок обхода активных записей 0,31,32,63 — 31,0,63,32.",
+    "evidence_sha256": "6d0ce0f6828c96338c8afd1e0bd54a42fa87fffbf92a7def3c25ce3842433454",
+    "evidence": {
+      "scan": {
+        "va": 67134,
+        "member_offset": 149054,
+        "size": 162
+      }
+    }
+  },
+  "9e3faf14d654f1745accb9433e92634c7c604689b32b843f27924475a6f7a2ee": {
+    "member": "92411141.bin",
+    "member_sha256": "b5c6e373f50676eb18aa2c409dc0b17263f9a6af763963ba2f5b2797e769580e",
+    "evidence_sha256": "7acc0188b6af8cd7c37da8d7847f4a6aa2cbde3c07da1bbe9e0d168f792e4528",
+    "model": "SM2P41C3 256GB 512GB SSD FW 92411141",
+    "source": "https://fwupd.org/downloads/9e3faf14d654f1745accb9433e92634c7c604689b32b843f27924475a6f7a2ee-SM2P41C3_256_512_FWupdate_CompID_92411141_14022025.cab",
+    "program": "identify_slots",
+    "scope": "Local Identify reply writer only; not command dispatch, physical timing, cache or FTL.",
+    "effect": "Set queue entry size encodings, configured MAXCMD and gated NN.",
+    "conditions": "r8 points at reply, r5 at profile, r6 at a readable 16-bit flag word.",
+    "coordinates": "Local VA in BOOT2 or separate NVMe/resident slots; see per-span member_offset.",
+    "evidence": {
+      "fields": {
+        "member_offset": 303248,
+        "size": 32,
+        "va": 73872
+      }
+    },
+    "source_file": "92411141.cab",
+    "source_sha256": "9e3faf14d654f1745accb9433e92634c7c604689b32b843f27924475a6f7a2ee",
+    "requires": "Python 3 + Unicorn 2.1.4",
+    "example_ru": "При NN=3 сброшенный бит 3 даёт 1, установленный — 3; размеры записей SQ/CQ — 64/16 байт."
+  },
+  "800c00394cd1d20b0df6eee13d5e8e8405414c3ec274641ee1ae0393d66055ff": {
+    "member": "18692540.bin",
+    "member_sha256": "8d12c2276f75af12a56fbb35cde6561106c30122953dc73c3946f2280f68b651",
+    "evidence_sha256": "7acc0188b6af8cd7c37da8d7847f4a6aa2cbde3c07da1bbe9e0d168f792e4528",
+    "model": "SM2P41C3Q 512GB SSD FW 18692540",
+    "source": "https://fwupd.org/downloads/800c00394cd1d20b0df6eee13d5e8e8405414c3ec274641ee1ae0393d66055ff-SM2P41C3Q_512_FWupdate_113779_18692540_23122025.cab",
+    "program": "identify_slots",
+    "scope": "Local Identify reply writer only; not command dispatch, physical timing, cache or FTL.",
+    "effect": "Set queue entry size encodings, configured MAXCMD and gated NN.",
+    "conditions": "r8 points at reply, r5 at profile, r6 at a readable 16-bit flag word.",
+    "coordinates": "Local VA in BOOT2 or separate NVMe/resident slots; see per-span member_offset.",
+    "evidence": {
+      "fields": {
+        "member_offset": 304046,
+        "size": 32,
+        "va": 74670
+      }
+    },
+    "source_file": "18692540.cab",
+    "source_sha256": "800c00394cd1d20b0df6eee13d5e8e8405414c3ec274641ee1ae0393d66055ff",
+    "requires": "Python 3 + Unicorn 2.1.4",
+    "example_ru": "При NN=3 сброшенный бит 3 даёт 1, установленный — 3; размеры записей SQ/CQ — 64/16 байт."
+  },
+  "55bd4220fed396db6d3a528945cab77571c39ddb33b6ad4edc43c5cbaf03d06b": {
+    "member": "22301119.bin",
+    "member_sha256": "960c2cd2d81af0d84bd5982b587f82920914015774420459af5a3882463f5992",
+    "evidence_sha256": "3cf338d6ded483b80d1385d40b6543cc2ffb32f4f03f94cef8951e35299974f7",
+    "model": "CL1 FW 22301119",
+    "source": "https://fwupd.org/downloads/55bd4220fed396db6d3a528945cab77571c39ddb33b6ad4edc43c5cbaf03d06b-22301119.cab",
+    "program": "identify_slots",
+    "scope": "Local Identify reply writer only; not command dispatch, physical timing, cache or FTL.",
+    "effect": "Copy 20 bytes and turn all NULs into spaces.",
+    "conditions": "r4 points at reply, r8 at source, r5=0. Resident copy function runs at its own VA.",
+    "coordinates": "Local VA in BOOT2 or separate NVMe/resident slots; see per-span member_offset.",
+    "evidence": {
+      "serial": {
+        "member_offset": 425328,
+        "size": 32,
+        "va": 97648
+      },
+      "copy": {
+        "member_offset": 182836,
+        "size": 22,
+        "va": 51764
+      }
+    },
+    "source_file": "22301119.cab",
+    "source_sha256": "55bd4220fed396db6d3a528945cab77571c39ddb33b6ad4edc43c5cbaf03d06b",
+    "requires": "Python 3 + Unicorn 2.1.4",
+    "example_ru": "Нулевой байт внутри серийного номера заменяется пробелом, следующий байт сохраняется."
+  }
+}

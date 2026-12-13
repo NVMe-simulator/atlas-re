@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas RE simulator test inputs and model results v1",
+  "oneOf": [
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "scope", "source_sha256", "vectors_sha256", "total_cases", "experiments"],
+      "properties": {
+        "schema_version": {"const": 1}, "scope": {"const": "model_inputs"},
+        "source_sha256": {"$ref": "#/$defs/hash"}, "vectors_sha256": {"$ref": "#/$defs/hash"},
+        "total_cases": {"type": "integer", "minimum": 1, "maximum": 128},
+        "experiments": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {"$ref": "#/$defs/experiment"}
+        }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "vectors_sha256", "results"],
+      "properties": {
+        "schema_version": {"const": 1}, "vectors_sha256": {"$ref": "#/$defs/hash"},
+        "results": {
+          "type": "object", "maxProperties": 128, "propertyNames": {"$ref": "#/$defs/hash"},
+          "additionalProperties": {"$ref": "#/$defs/result"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "number": {
+      "oneOf": [
+        {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+        {"type": "string", "pattern": "^(0x[0-9a-fA-F]{1,16}|[0-9]{1,20})$"}
+      ]
+    },
+    "register": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z_0-9]{0,30}$"},
+    "hex": {"type": "string", "pattern": "^([a-fA-F0-9]{2}){1,4096}$"},
+    "registers": {
+      "type": "object", "maxProperties": 128, "propertyNames": {"$ref": "#/$defs/register"},
+      "additionalProperties": {"$ref": "#/$defs/number"}
+    },
+    "memory": {
+      "type": "object", "maxProperties": 128, "propertyNames": {"$ref": "#/$defs/number"},
+      "additionalProperties": {"$ref": "#/$defs/hex"}
+    },
+    "experiment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["module_sha256", "code_sha256", "language", "isa_mode", "entry", "end", "tables", "helpers", "cases"],
+      "properties": {
+        "module_sha256": {"$ref": "#/$defs/hash"}, "code_sha256": {"$ref": "#/$defs/hash"},
+        "language": {"type": "string"}, "isa_mode": {"type": "string"},
+        "entry": {"$ref": "#/$defs/number"}, "end": {"$ref": "#/$defs/number"},
+        "tables": {"$ref": "#/$defs/memory", "maxProperties": 64},
+        "helpers": {
+          "type": "array", "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["module_sha256", "code_sha256", "entry", "end"],
+            "properties": {
+              "module_sha256": {"$ref": "#/$defs/hash"}, "code_sha256": {"$ref": "#/$defs/hash"},
+              "entry": {"$ref": "#/$defs/number"}, "end": {"$ref": "#/$defs/number"}
+            }
+          }
+        },
+        "cases": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/case"}}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false, "required": ["id", "inputs", "measure"],
+      "properties": {
+        "id": {"$ref": "#/$defs/hash"},
+        "inputs": {
+          "type": "object", "additionalProperties": false, "required": ["registers", "memory"],
+          "properties": {"registers": {"$ref": "#/$defs/registers"}, "memory": {"$ref": "#/$defs/memory"}}
+        },
+        "measure": {
+          "type": "object", "additionalProperties": false, "required": ["registers", "memory", "events"],
+          "properties": {
+            "registers": {
+              "type": "array", "uniqueItems": true, "maxItems": 128, "items": {"$ref": "#/$defs/register"}
+            },
+            "memory": {
+              "type": "object", "maxProperties": 64, "propertyNames": {"$ref": "#/$defs/number"},
+              "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 4096}
+            },
+            "events": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "registers": {"$ref": "#/$defs/registers"},
+        "memory": {"$ref": "#/$defs/memory", "maxProperties": 64},
+        "events": {
+          "type": "array", "maxItems": 4096, "items": {
+            "type": "object", "additionalProperties": false, "required": ["op", "address", "hex"],
+            "properties": {
+              "op": {"enum": ["read", "write"]}, "address": {"$ref": "#/$defs/number"}, "hex": {"$ref": "#/$defs/hex"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
