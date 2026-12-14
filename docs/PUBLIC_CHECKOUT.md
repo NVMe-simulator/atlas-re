@@ -1,6 +1,6 @@
 # Проверка с чистого checkout
 
-Входные прошивки и `.atlas-re/` остаются у исследователя. Для готовых папок из `devices/` используйте [отдельный репозиторий atlas-results](../CONTRIBUTING.md#как-отправить-досье-в-atlas-results). Его наличие не требуется для проверки инструмента. Для тестов Python установите Git, Python 3.11 или 3.12, 7-Zip, `cpp` и `prlimit`. Для реального импорта дополнительно нужны Docker и Compose v2. Агент и физический SSD для этих тестов не требуются. Полный набор команд CI находится в [check.yml](../.github/workflows/check.yml).
+Входные прошивки и `.atlas-re/` остаются у исследователя. Для готовых папок из `devices/` используйте [отдельный репозиторий atlas-results](../CONTRIBUTING.md#как-отправить-отчёт-в-atlas-results). Его наличие не требуется для проверки инструмента. Для тестов Python установите Git, Python 3.11 или 3.12, 7-Zip, `cpp` и `prlimit`. Для реального импорта дополнительно нужны Docker и Compose v2. Агент и физический SSD для этих тестов не требуются. Полный набор команд CI находится в [check.yml](../.github/workflows/check.yml).
 
 ## Осмотр без Docker
 
@@ -37,15 +37,15 @@ python3 -m venv .venv
 | Осмотреть один файл без запуска Ghidra | `./run.py inspect inputs/update.cab --summary` |
 | Обработать несколько банков одной версии | `./run.py inputs/banks --out devices/combined` |
 | Проверить независимые версии | `./run.py batch inputs/releases --inspect-only --out devices/check` |
-| Сохранить досье по каждой версии | `./run.py batch inputs/releases --out devices/batch`, для продолжения добавьте `--resume` |
+| Сохранить отдельный отчёт для каждой версии | `./run.py batch inputs/releases --out devices/batch`, для продолжения добавьте `--resume` |
 | Потребовать листинги вне известных загрузчиков | `--require-firmware` возвращает код 2, если условие не выполнено |
 | Задать число попыток декомпиляции на модуль | `--decompile all` или `--decompile N`, по умолчанию 12 |
 
-Для чтения досье доступны [просмотрщик и скрипт Python](../examples/README.md). При наличии экспериментов или локального теста команда `./run.py replay DIR` повторяет измерения. [Сверка с моделью](EXPERIMENTS.md#сверить-свою-модель) передаёт ей только входы.
+Для чтения отчёта доступны [просмотрщик и скрипт Python](../examples/README.md). При наличии экспериментов или локального теста команда `./run.py replay DIR` повторяет измерения. [Сверка с моделью](EXPERIMENTS.md#сверить-свою-модель) передаёт ей только входы.
 
-## Тесты Python и пример досье
+## Тесты Python и пример отчёта
 
-Обновить старое досье [можно без прошивки](../CONTRIBUTING.md#как-обновить-готовое-досье). В нативном окружении для локальных макросов C нужны `cpp` и `prlimit`. Образ Atlas включает обе программы.
+[Как обновить отчёт без прошивки](../CONTRIBUTING.md#как-обновить-готовый-отчёт). В нативном окружении для локальных макросов C нужны `cpp` и `prlimit`. Образ Atlas включает обе программы.
 
 ```bash
 python3 -m venv .venv
@@ -58,7 +58,7 @@ python3 -m venv .venv
 .venv/bin/python -I examples/read_dossier.py examples/device_fixture --address m000 0x1000
 ```
 
-В учебном ELF по адресу `0x1000` лежат две ARM-инструкции. Проверьте начальные байты `0100a0e3`. В [индексе досье](../examples/device_fixture/simulator.json) установлен режим `static`. Пример чтения не зависит от пакета Atlas. При наличии только системного Python и Docker можно проверить досье через `./run.py validate examples/device_fixture`.
+В учебном ELF по адресу `0x1000` лежат две ARM-инструкции. Проверьте начальные байты `0100a0e3`. В [индексе отчёта](../examples/device_fixture/simulator.json) установлен режим `static`. Пример чтения не зависит от пакета Atlas. При наличии только системного Python и Docker можно проверить отчёт через `./run.py validate examples/device_fixture`.
 
 ## Импорт и вклад нового участника
 
@@ -77,7 +77,7 @@ python3 -m venv .venv
 cmp /tmp/atlas-service-observed.json examples/maxio-service-window/expected.json
 ```
 
-[Пример Maxio](../examples/maxio-service-window/README.md) проверяет порядок выдачи запросов на модели Python и синтетических событиях. Для дополнительного сравнения с инструкциями нужен локальный файл соответствующего выпуска или его досье.
+[Пример Maxio](../examples/maxio-service-window/README.md) проверяет порядок выдачи запросов на модели Python и синтетических событиях. Для дополнительного сравнения с инструкциями нужен локальный файл соответствующего выпуска или отчёт по нему.
 
 ## Локальный корпус
 
@@ -91,7 +91,7 @@ cmp /tmp/atlas-service-observed.json examples/maxio-service-window/expected.json
 
 ## Что попадает в Git
 
-В `atlas-re` входят код, тесты, инструкции и синтетические примеры. Для передачи конкретного досье в `NVMe-simulator/atlas-results` выполните `./run.py validate devices/my_ssd --to-results` и отправьте ветку из клона результатов. Проверки ниже предназначены для кода `atlas-re`.
+В `atlas-re` входят код, тесты, инструкции и синтетические примеры. Для передачи отчёта в `NVMe-simulator/atlas-results` выполните `./run.py validate devices/my_ssd --to-results` и отправьте ветку из клона результатов. Проверки ниже предназначены для кода `atlas-re`.
 
 После добавления нужных файлов в индекс выполните проверки из корня проекта.
 

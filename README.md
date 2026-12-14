@@ -1,6 +1,6 @@
 # Atlas RE
 
-Atlas RE разбирает файлы обновлений SSD и собирает данные для симулятора. Физический диск не нужен. [Пример досье](examples/device_fixture/README.md) можно открыть без установки.
+Atlas RE разбирает файлы обновлений SSD и собирает данные для симулятора. Физический диск не нужен. [Учебный отчёт](examples/device_fixture/README.md) можно открыть без установки.
 
 ## Запуск в терминале
 
@@ -28,17 +28,17 @@ $atlas-re inputs/firmware.iso --out devices/my_ssd
 
 При признаках шифрования Atlas [покажет энтропию и частоту повторов](docs/COMPATIBILITY.md#когда-atlas-останавливается). Если доступного кода нет, агент объяснит причину остановки. Открытые модули он разберёт отдельно. Сжатие может давать похожую картину.
 
-В готовом отчёте откройте нужную главу. В ней есть все принятые операции, псевдокод, пояснения к вызовам и ссылки на ASM. [Старое досье можно обновить без прошивки и Ghidra](CONTRIBUTING.md#как-обновить-готовое-досье).
+Начните с `devices/my_ssd/README.md`. Оттуда можно перейти к псевдокоду операций, пояснениям к вызовам и исходным инструкциям. [Как обновить отчёт без прошивки и Ghidra](CONTRIBUTING.md#как-обновить-готовый-отчёт).
 
 ## Куда отправлять результат
 
-Код и тесты отправляйте в **atlas-re**, досье целиком в [**atlas-results**](https://github.com/NVMe-simulator/atlas-results). [Клонируйте репозитории рядом](CONTRIBUTING.md#как-отправить-досье-в-atlas-results) и выполните из `atlas-re` следующую команду.
+Код и тесты отправляйте в **atlas-re**. Готовые отчёты публикуйте в [**atlas-results**](https://github.com/NVMe-simulator/atlas-results). [Клонируйте репозитории рядом](CONTRIBUTING.md#как-отправить-отчёт-в-atlas-results) и выполните из `atlas-re` следующую команду.
 
 ```bash
 ./run.py validate devices/my_ssd --to-results
 ```
 
-Она проверит досье и скопирует его в `../atlas-results/devices/my_ssd`. Коммит и push делайте в `atlas-results`. Для просмотра откройте `examples/explorer.html` и выберите папку с [индексом `simulator.json`](docs/FORMAT.md).
+Atlas проверит отчёт и скопирует всю папку в `../atlas-results/devices/my_ssd`. Коммит и push делайте в `atlas-results`. Для просмотра откройте `examples/explorer.html` и выберите папку с [индексом `simulator.json`](docs/FORMAT.md).
 
 ## Как добавить формат
 

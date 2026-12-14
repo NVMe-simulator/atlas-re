@@ -1,8 +1,8 @@
 # Примеры Atlas RE
 
-Учебные примеры входят в `atlas-re`. Для досье своих устройств используйте [atlas-results](../CONTRIBUTING.md#как-отправить-досье-в-atlas-results).
+Учебные примеры входят в `atlas-re`. Отчёты по своим устройствам публикуйте в [atlas-results](../CONTRIBUTING.md#как-отправить-отчёт-в-atlas-results).
 
-[device_fixture](device_fixture/README.md) — готовое досье `STATIC_ONLY` для синтетического ARM ELF. По адресу `0x1000` две инструкции возвращают 1. Откройте индекс без установки зависимостей.
+[device_fixture](device_fixture/README.md) — учебный отчёт со статусом `STATIC_ONLY` для синтетического ARM ELF. По адресу `0x1000` две инструкции возвращают 1. Откройте индекс без установки зависимостей.
 
 ```bash
 python3 -I examples/read_dossier.py examples/device_fixture --address m000 0x1000

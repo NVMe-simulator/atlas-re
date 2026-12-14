@@ -9,7 +9,7 @@
 
 ## Проверить модель на Python
 
-Из корня проекта с установленными [зависимостями](../../docs/PUBLIC_CHECKOUT.md#тесты-python-и-пример-досье) выполните две команды.
+Из корня проекта с установленными [зависимостями](../../docs/PUBLIC_CHECKOUT.md#тесты-python-и-пример-отчёта) выполните две команды.
 
 ```bash
 python -I examples/maxio-service-window/run.py > /tmp/atlas-service-observed.json
@@ -20,7 +20,7 @@ cmp /tmp/atlas-service-observed.json examples/maxio-service-window/expected.json
 
 ## Сравнить с локальным файлом
 
-Если у вас есть `ATH1CABC.bin` или досье этого выпуска с `replay/evidence.json`, передайте один из них.
+Если у вас есть `ATH1CABC.bin` или отчёт по этому выпуску с `replay/evidence.json`, передайте один из них.
 
 ```bash
 python -I examples/maxio-service-window/run.py --member inputs/ATH1CABC.bin
