@@ -36,8 +36,17 @@ class Evidence:
         self.root = Path(folder)
         self.verification = verification
         self.manifest = manifest
+        self._catalog = None
         path = self.root/'mechanisms.json'
         self.mechanisms = read_json(path)['mechanisms'] if path.is_file() else []
+
+    def listing(self, relative):
+        from .catalog import PACK, read_catalog
+        if relative.startswith('catalog/') and (self.root / PACK).exists():
+            if self._catalog is None:
+                self._catalog = read_catalog(self.root)
+            return self._catalog[relative.split('/', 1)[1]].encode('utf-8')
+        return (self.root / relative).read_bytes()
 
     def lookup(self, module, address, size):
         require(address >= 0 and 1 <= size <= 256, 'expected a nonnegative VA and size in 1..256')
@@ -101,15 +110,15 @@ def _lookup(archive, module, address, size):
             if info:
                 owner[ext] = info['directory'] + '/' + name
         if 'asm' in owner:
-            with (root / owner['asm']).open(encoding='utf-8') as listing:
-                for number, line in enumerate(listing, 1):
-                    ins = INSTRUCTION.fullmatch(line.rstrip('\r\n'))
-                    if not ins:
-                        continue
-                    pc = int(ins[1], 16)
-                    if overlap(pc, pc + len(ins[2]) // 2):
-                        add(pc, bytes.fromhex(ins[2]), 'instruction',
-                            ref=owner['asm'] + '#L' + str(number), instruction=line.strip())
+            listing = archive.listing(owner['asm']).decode('utf-8').splitlines()
+            for number, line in enumerate(listing, 1):
+                ins = INSTRUCTION.fullmatch(line)
+                if not ins:
+                    continue
+                pc = int(ins[1], 16)
+                if overlap(pc, pc + len(ins[2]) // 2):
+                    add(pc, bytes.fromhex(ins[2]), 'instruction',
+                        ref=owner['asm'] + '#L' + str(number), instruction=line.strip())
 
     entries = {item['entry'] for item in owners}
     claims = []

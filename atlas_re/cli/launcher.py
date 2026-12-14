@@ -100,7 +100,7 @@ def _launch(args, checkout, package):
     banks = command in ('scan', 'inspect', 'extract') and local_banks(source)
     if banks:
         separate_output(source, destination)
-    if command == 'replay' and destination and destination.resolve().is_relative_to(args.folder.resolve()):
+    if command in ('replay', 'refresh') and destination and destination.resolve().is_relative_to(args.folder.resolve()):
         raise ValueError('choose an output directory outside the dossier')
     if destination and opts.get('reuse_tests') and destination.resolve().is_relative_to(opts['reuse_tests'].resolve()):
         raise ValueError('choose an output directory outside the reference dossier')
@@ -119,7 +119,7 @@ def _launch(args, checkout, package):
         elif name in ('cases', 'include_tests'):
             if Path(value).is_symlink() or not (path.is_dir() or path.is_file()):
                 raise ValueError('expected a JSON file or directory: ' + str(value))
-        elif name in ('check_model', 'candidate') and Path(value).is_symlink():
+        elif name in ('check_model', 'candidate', 'names') and Path(value).is_symlink():
             raise ValueError('expected a regular input file')
         elif not path.is_file():
             raise ValueError('expected an input file: ' + str(value))
@@ -143,7 +143,7 @@ def _launch(args, checkout, package):
         if value is None or value is False:
             continue
         if key in ('key_file', 'decoded', 'decoded_dir', 'decoder', 'base_dossier', 'baseline', 'cases', 'include_tests',
-                   'check_model', 'reuse_tests'):
+                   'check_model', 'reuse_tests', 'names'):
             value = mount(value, key)
         if key in ('template', 'function'):
             argv += ['--'+key, *value]
@@ -176,7 +176,7 @@ def _launch(args, checkout, package):
             report['index'] = str(destination/'batch.json')
         print(json.dumps(report, ensure_ascii=False))
         return proc.returncode
-    if command not in ('scan', 'extract', 'export-replay') and not (command == 'replay' and destination):
+    if command not in ('scan', 'extract', 'export-replay', 'refresh') and not (command == 'replay' and destination):
         return subprocess.call([*docker, *volumes, image, 'python', '-m', 'atlas_re.run', *argv])
 
     parent = destination.parent if destination else Path('devices').absolute()

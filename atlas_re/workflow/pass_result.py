@@ -78,11 +78,14 @@ def stage_report(work, section, report):
     if not issue and section != 'inventory':
         from ..dossier.evidence import address_issues, live_citation_issues
         from ..dossier.pseudocode import section_issues
-        checks = dict(logic=section_issues(section, unit, work / 'evidence'),
+        reading_hints = {}
+        checks = dict(logic=section_issues(section, unit, work / 'evidence', reading_hints=reading_hints),
                       addresses=address_issues(work, {section: unit}),
                       citations=live_citation_issues(unit, work / 'evidence'))
         if details := {key: errors for key, errors in checks.items() if errors}:
             issue = dict(status='REFINEMENT_REQUIRED', subsystem=section, details=details)
+        elif reading_hints:
+            receipt['reading_hints'] = reading_hints
     return dict(receipt, **(issue or {'status': 'STAGED'}))
 
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from ..common import canonical, digest, write_json
 from ..analysis.inventory_archive import validate_data_windows, verify_static_data, write_static_data
 from ..model import require
+from .catalog import PACK, read_catalog
 
 
 MODULE = re.compile(r'm[0-9]+')
@@ -272,8 +273,14 @@ def validate_provenance(root, manifest, trusted, source_sha256, blocked):
     require(canonical(expected) == canonical(manifest), 'provenance differs from frozen metadata or archive counts')
     verify_metadata(manifest)
     sidecars = {f'{mid}_data.bin' for mid, m in manifest['modules'].items() if m.get('static_data', {}).get('size')}
-    require({p.name for p in (root / 'catalog').glob('*')} == (manifest['evidence'].keys() - cited) | sidecars,
+    packed = read_catalog(root)
+    expected_names = manifest['evidence'].keys() - cited
+    if packed is not None:
+        require(packed.keys() == expected_names, 'compressed catalog differs from frozen archive')
+        expected_names = {Path(PACK).name}
+    require({p.name for p in (root / 'catalog').glob('*')} == expected_names | sidecars,
             'uncited catalog files differ from frozen archive')
+    return packed
 
 
 def module_bytes(mid, module, binaries, full_check):
@@ -288,8 +295,9 @@ def module_bytes(mid, module, binaries, full_check):
     return data
 
 
-def verify_file(path, info, module, data, missing_refs):
-    content = path.read_bytes()
+def verify_file(path, info, module, data, missing_refs, content=None):
+    if content is None:
+        content = path.read_bytes()
     require(digest(content) == info['sha256'], 'evidence differs from frozen Ghidra export: ' + path.name)
     lines = content.decode('utf-8').splitlines()
     require(len(lines) == info['lines'] and lines, 'evidence line count')
@@ -318,7 +326,7 @@ def verify_file(path, info, module, data, missing_refs):
     return len(lines) - 1
 
 
-def verify_archive(root, export, trusted, binaries, cited, portable, full_check):
+def verify_archive(root, export, trusted, binaries, cited, portable, full_check, packed=None):
     """Verify every archived file, retaining at most one module binary at a time."""
     names = export['evidence'] if portable else cited
     by_module = {mid: [] for mid in export['modules']}
@@ -349,7 +357,10 @@ def verify_archive(root, export, trusted, binaries, cited, portable, full_check)
             info = export['evidence'][name]
             directory = 'evidence' if name in cited else 'catalog'
             path = root / directory / name
-            count += verify_file(path, info, module, data, missing_refs)
-            hashes[f'{directory}/{name}'] = info['sha256']
+            if packed is not None and directory == 'catalog':
+                count += verify_file(path, info, module, data, missing_refs, packed[name].encode('utf-8'))
+            else:
+                count += verify_file(path, info, module, data, missing_refs)
+                hashes[f'{directory}/{name}'] = info['sha256']
         require(not missing_refs, 'reference source missing from archived ASM: ' + mid)
     return count, hashes

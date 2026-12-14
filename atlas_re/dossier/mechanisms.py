@@ -87,7 +87,7 @@ def _validate_record(row, export, types, folder):
     return owner, unit['id'], cited
 
 
-def validate_mechanisms(root, export, types):
+def validate_mechanisms(root, export, types, sources=None):
     doc = read_json(root / 'mechanisms.json')
     require(isinstance(doc, dict) and set(doc) == {'schema_version', 'mechanisms'}
             and type(doc['schema_version']) is int and doc['schema_version'] == 1
@@ -104,7 +104,7 @@ def validate_mechanisms(root, export, types):
             'README mechanism index missing')
     for name in (*SUBSYSTEMS, 'other'):
         path = root / ('other.md' if name == 'other' else f'subsystems/{name}.md')
-        text = path.read_text(encoding='utf-8')
+        text = sources[path.relative_to(root).as_posix()] if sources else path.read_text(encoding='utf-8')
         lines = [line for line in text.splitlines() if line.startswith('[Локальные механизмы](')]
         primary = primary_in_chapter(text)
         records = by_section.get(name, {})

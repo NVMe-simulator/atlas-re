@@ -1,6 +1,7 @@
 """Check the shape of an ASM-backed local C fragment. Semantics belong to the reviewer."""
 import os
 import re
+from functools import lru_cache
 from pycparser import c_ast, c_parser
 
 from ..common import command
@@ -23,6 +24,15 @@ TYPES = ('bool size_t ssize_t uintptr_t intptr_t byte u8 u16 u32 u64 dword ushor
 
 def notes(code):
     return [m for line in code.splitlines() if (m := NOTE.fullmatch(line))]
+
+
+def declaration_notes(lines, line):
+    """Keep contiguous caller observations, including multiple sites for a single prototype."""
+    found = []
+    while 0 <= line < len(lines) and (note := NOTE.fullmatch(lines[line])):
+        found.append(note)
+        line -= 1
+    return found[::-1]
 
 
 def _uncomment(match):
@@ -82,6 +92,7 @@ def _local_source(code):
     return '\n'.join(lines), has_macros
 
 
+@lru_cache(maxsize=256)
 def _expand_macros(source):
     raw = source.encode('utf-8')
     if len(raw) > PP_LIMIT:
@@ -170,13 +181,15 @@ def logic_issues(code, refs, types=(), evidence_dir=None):
             pointer = isinstance(node.type, c_ast.PtrDecl) and isinstance(node.type.type, c_ast.FuncDecl)
             if pointer or isinstance(node.type, c_ast.FuncDecl):
                 i = node.coord.line - offset - 2
-                note = NOTE.fullmatch(lines[i]) if 0 <= i < len(lines) else None
-                if not note or not covered(note['ref'], ranges) or not re.search(r'[^\W\d_]', note['behavior']):
+                observations = declaration_notes(lines, i)
+                if not observations or any(not covered(n['ref'], ranges) or not re.search(r'[^\W\d_]', n['behavior'])
+                                           for n in observations):
                     errors.append(f'{node.name}: перед объявлением нужна строка // наблюдаемое действие | ASM-ссылка из proofs.')
                 elif not pointer:
                     named = re.fullmatch(r'(?:FUN_(?:ram_)?|func_0x)([0-9a-fA-F]+)', node.name)
-                    if (named and int(named[1], 16) != int(re.fullmatch(ASM, note['ref'])[1], 16)
-                            and not direct_call(note['ref'], int(named[1], 16), evidence_dir)):
+                    if named and not any(int(named[1], 16) == int(re.fullmatch(ASM, n['ref'])[1], 16)
+                                         or direct_call(n['ref'], int(named[1], 16), evidence_dir)
+                                         for n in observations):
                         errors.append(f'{node.name}: нужен ASM цели или инструкция прямого вызова этой цели.')
                 known.add(node.name)
             observed |= node.init is not None
@@ -208,10 +221,17 @@ def logic_issues(code, refs, types=(), evidence_dir=None):
         errors.append('По приведённому ASM запиши локальное чтение, условие, запись или возврат в logic.')
     if observed and not refs:
         errors.append('Добавь в proofs строки ASM для фрагмента logic.')
+    if not errors and '@state' in code:
+        # Reject misspelled field annotations while the author can still fix them.
+        from .symbols import display
+        try:
+            display(code, types, 'logic', {})
+        except ValueError as exc:
+            errors.append(str(exc))
     return list(dict.fromkeys(errors))
 
 
-def section_issues(name, entry, evidence_dir=None):
+def section_issues(name, entry, evidence_dir=None, *, reading_hints=None):
     units = entry['findings'] if name == 'other' else [entry]
     keyed = [(unit.get('id', name), unit) for unit in units]
     keyed.extend((name + '.mechanism.' + unit['id'], unit) for unit in entry.get('mechanisms', []))
@@ -220,6 +240,9 @@ def section_issues(name, entry, evidence_dir=None):
     for key, unit in keyed:
         refs = {r for p in unit['proofs'] for r in p['evidence'] if '.asm#' in r}
         errors = logic_issues(unit['logic'], refs, types, evidence_dir)
+        if not errors and reading_hints is not None and unit['logic'] and not unit.get('primary_mechanism'):
+            from .symbols import display
+            display(unit['logic'], types, key, {}, hints=reading_hints)
         if errors:
             issues[key] = dict(errors=errors, asm=sorted(refs)[:4])
     return issues

@@ -1,10 +1,16 @@
 """An automatic catalog is useful without a reviewer and cannot stand in for reviewed decisions."""
+import gzip
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from atlas_re.common import digest, read_json, write_json
+from atlas_re.cli.contributor import refresh_dossier
+from atlas_re.common import canonical, digest, read_json, write_json
+from atlas_re.dossier.catalog import PACK, read_catalog, store_catalog
+from atlas_re.dossier.compare_dossiers import compare_dossiers
 from atlas_re.dossier.handoff import _modules, simulator_index
+from atlas_re.dossier.lookup import lookup
 from atlas_re.dossier.portable import stage_provenance
 from atlas_re.dossier.render import render
 from atlas_re.triage import Extractor
@@ -36,6 +42,64 @@ class StaticCatalog(unittest.TestCase):
         index = simulator_index(self.folder)
         write_json(self.folder/'simulator.json', index)
         return index
+
+    def test_lossless_storage_without_source_and_same_code_address_lookup(self):
+        root = self.folder.parent
+        compact = root/'compact'
+        expanded = root/'expanded'
+        (root/'tiny.elf').unlink()
+        self.assertTrue(refresh_dossier(self.folder, compact)['packed'])
+        self.assertFalse((compact/'catalog/m000_fn_1000.asm').exists())
+        index, _ = read_dossier.load(compact)
+        validate_schema('simulator', index)
+        self.assertIn(PACK, index['sha256'])
+        self.assertNotIn('catalog/m000_fn_1000.asm', index['sha256'])
+        self.assertEqual(lookup(self.folder, 'm000', 0x1000, 8), lookup(compact, 'm000', 0x1000, 8))
+        self.assertTrue(compare_dossiers(self.folder, compact)['same_archived_code'])
+        self.assertFalse(refresh_dossier(compact, expanded, unpack=True)['packed'])
+        def files(root):
+            return {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+
+        self.assertEqual(files(expanded), files(self.folder))
+        refresh_dossier(expanded, root/'repacked')
+        self.assertEqual(files(root/'repacked'), files(compact))
+
+    def test_validation_authenticates_every_listing_even_if_the_pack_hash_is_rebuilt(self):
+        store_catalog(self.folder)
+        pack = self.folder/PACK
+        self.reindex()
+        self.assertTrue(validate(self.folder, self.export)['ok'])
+        original = pack.read_bytes()
+        members = read_catalog(self.folder)
+        asm = 'm000_fn_1000.asm'
+        extra = {**members, 'm000_fn_abcd.asm':'extra'}
+        for raw, message in (
+                (gzip.compress(canonical({**members, asm:'changed'})), 'frozen Ghidra export'),
+                (gzip.compress(canonical(extra)), 'differs from frozen archive'),
+                (gzip.compress(canonical({asm:members[asm]})), 'differs from frozen archive'),
+                (gzip.compress(canonical({'../bad.c':'outside'})), 'invalid catalog listing'),
+                (gzip.compress(b'{"m000_fn_1.c":"a","m000_fn_1.c":"b"}'), 'invalid catalog listing'),
+                (original[:-1], 'truncated'), (original+original, 'concatenated'),
+                (b'not gzip', 'invalid compressed catalog')):
+            pack.write_bytes(raw)
+            self.reindex()
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                validate(self.folder)
+        self.assertFalse((self.folder/'bad.c').exists())
+        pack.write_bytes(original)
+        with patch('atlas_re.dossier.catalog.LIMIT', len(original)):
+            with self.assertRaisesRegex(ValueError, 'oversized'):
+                read_catalog(self.folder)
+        (pack.parent/asm).write_text(members[asm])
+        with self.assertRaisesRegex(ValueError, 'catalog'):
+            validate(self.folder)
+
+    def test_catalog_limits_skip_packing_and_keep_original_bytes(self):
+        store_catalog(self.folder, minimum=32)
+        with patch('atlas_re.dossier.catalog.LIMIT', 16):
+            store_catalog(self.folder)
+        self.assertIsNone(read_catalog(self.folder))
+        self.assertTrue(validate(self.folder)['ok'])
 
     def test_inventory_has_typed_geometry_without_semantic_sections(self):
         index = read_json(self.folder/'simulator.json')

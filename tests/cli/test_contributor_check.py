@@ -34,6 +34,29 @@ class ResultsTests(unittest.TestCase):
         with chdir(self.work/'atlas-re'):
             return invoke('validate', 'devices/model_rev', '--to-results')
 
+    def test_refresh_creates_a_new_copy_without_clobbering_inputs_or_unrelated_files(self):
+        compact = self.source.with_name('offline')
+        code, result = invoke('refresh', self.source, '--out', compact)
+        self.assertEqual(code, 0, result)
+        self.assertTrue(result['validation']['ok'] and result['packed'])
+        self.assertEqual(result['mode'], 'static')
+        redirect = self.source.with_name('redirect')
+        redirect.symlink_to(compact, target_is_directory=True)
+        for subdir in (self.source, compact, redirect, self.source/'nested'):
+            with self.subTest(subdir=subdir):
+                self.assertNotEqual(invoke('refresh', self.source, '--out', subdir)[0], 0)
+        self.assertFalse((self.source/'nested').exists())
+        self.assertTrue(validate(self.source)['ok'] and validate(compact)['ok'])
+        compact_target = self.source.with_name('second')
+        for extra in ('private.iso', '.hidden'):
+            (self.source/extra).write_bytes(b'local')
+            self.assertNotEqual(invoke('refresh', self.source, '--out', compact_target)[0], 0)
+            (self.source/extra).unlink()
+        (self.source/'extra').symlink_to(self.source/'README.md')
+        self.assertNotEqual(invoke('refresh', self.source, '--out', compact_target)[0], 0)
+        self.assertFalse(compact_target.exists())
+        self.assertFalse(list(compact_target.parent.glob('.atlas-refresh-*')))
+
     def test_validate_to_results_copies_one_complete_self_contained_dossier(self):
         (self.source.parent/'private.iso').write_bytes(b'local')
         code, result = self.transfer()

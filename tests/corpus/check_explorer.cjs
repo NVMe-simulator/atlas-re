@@ -60,8 +60,23 @@ async function smoke(browser, tmp) {
 
   for (const dir of process.argv.slice(2)) {
     const folder = path.resolve(dir);
+    await page.setViewportSize({width:1250,height:840});
+    await page.reload();
     await open(folder);
     const data = JSON.parse(fs.readFileSync(path.join(folder, "simulator.json")));
+    if (data.sha256["catalog/listings.json.gz"]) {
+      const {evidence} = JSON.parse(fs.readFileSync(path.join(folder, "provenance.json")));
+      const entries = Object.entries(evidence).filter(([,record]) => record.directory === "catalog");
+      const [name,info] = entries.find(([name])=>name.endsWith(".asm")) ?? entries[0];
+      await tab("functions");
+      await get("#search").fill(info.module+":"+info.address);
+      await get("#content .item button").filter({hasText:name.endsWith(".asm") ? /^ASM$/ : /^C$/}).first().click();
+      await get("#text span").first().waitFor();
+      assert.equal(await get("#filename").textContent(), "catalog/"+name);
+      assert.match(await get("#note").textContent(), /SHA-256 совпал/);
+      await get("#close").click();
+      await tab("home");
+    }
     if (data.coverage.artifacts?.some(r => r.extraction_issues?.some(i => i.reason === "encrypted_member"))) {
       assert.match(await get("#content").textContent(), /защищённое вложение/);
       assert.doesNotMatch(await get("#content").textContent(), /run\.py extract/);
@@ -94,8 +109,28 @@ async function smoke(browser, tmp) {
     }
     if (data.mechanism_ids?.length) {
       await tab("claims");
-      await get("#search").fill(data.mechanism_ids[0]);
+      const {mechanisms} = JSON.parse(fs.readFileSync(path.join(folder, data.mechanisms)));
+      const annotated = mechanisms.find(c => /\/\/.*\|\s*m\d+_fn_\w+\.asm#L/.test(c.logic));
+      const selected = annotated ?? mechanisms[0];
+      await get("#search").fill(selected.claim_id);
       await get("#content summary").first().click();
+      if (data.sha256["reading.json"]) {
+        const code = await get("#content .pseudocode").first().textContent();
+        assert.doesNotMatch(code, /#define/);
+        assert.equal(await get("#content details details summary").first().innerText(), "Исходный C");
+        assert.equal(await get("#content details details pre").first().textContent(), selected.logic);
+        const action = get("#content .call button").first();
+        if (annotated) assert.equal(await action.count(), 1, "missing external call link");
+        if (process.env.ATLAS_TEST_EXPLORER && selected.claim_id === "gc.mechanism.advance_cursor") {
+          assert.match(code, /mem8\[cursor\] = advance_byte\(mem8\[cursor\]\)/);
+          assert.match(await get("#content .call").first().textContent(), /Returns the incremented low byte/);
+        }
+        if (await action.count()) {
+          await action.click();
+          await get("#text .hit").first().waitFor();
+          await get("#close").click();
+        }
+      }
       await get(".proof button").filter({hasText:".asm#L"}).first().click();
       await get("#text .hit").first().waitFor();
       await get("#close").click();
@@ -119,7 +154,7 @@ async function smoke(browser, tmp) {
 }
 
 (async () => {
-  const browser = await chromium.launch({executablePath:chromium.executablePath()});
+  const browser = await chromium.launch({executablePath:process.env.ATLAS_CHROMIUM || chromium.executablePath()});
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(),"atlas-explorer-"));
   try {
     await smoke(browser, tmp);

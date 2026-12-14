@@ -911,6 +911,12 @@ def publish(work, meta, triage, status, reason, export, accepted, *, experiments
                 if built_in:
                     from .simulation.recording import record_registered
                     meta['instruction_tests'] = record_registered(staging, experiments)
+        if status in ('PARTIAL', 'COMPLETE') and export and export.get('report_contract', 1) >= 2:
+            from .dossier.reading import stage_reading
+            stage_reading(staging)
+        if not blocked:
+            from .dossier.catalog import store_catalog
+            store_catalog(staging, minimum=32)
         from .dossier.handoff import simulator_index
         write_json(staging / 'simulator.json', simulator_index(staging))
         result = validate(staging, export)

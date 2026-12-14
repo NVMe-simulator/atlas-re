@@ -1,11 +1,15 @@
 import copy
+import os
 import struct
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from atlas_re.cli.contributor import refresh_dossier
 from atlas_re.common import SUBSYSTEMS, canonical, digest, read_json, sha, write_json
+from atlas_re.dossier.handoff import simulator_index
 from atlas_re.flow import check_pass, finalize, freeze
 from atlas_re.model import claims, mechanisms_complete, report, validate_verdict
 from atlas_re.workflow.recheck import complete_review, review_scope
@@ -82,6 +86,94 @@ class MechanismTests(unittest.TestCase):
             frozen = freeze(self.pointer)
         self.assertEqual(frozen['status'], 'FROZEN', frozen)
         return read_json(self.work / 'draft-frozen.json')
+
+    def publish_example(self):
+        self.draft['gc'] = dict(sample(), mechanisms=[self.value, self.cursor], primary_mechanism='return_one')
+        self.cursor['logic'] = (
+            '#define B(ptr) (*(volatile uint8_t *)(uintptr_t)(ptr))\n'
+            '// Returns the incremented low byte. | ' + self.asm + '\n'
+            'uint8_t inc(uint8_t value);\n'
+            'void advance(uintptr_t p) { B(p) = inc(B(p)); }')
+        frozen = self.freeze()
+        write_json(self.work/'verdict.json', make_verdict(frozen, self.export))
+        with patch('atlas_re.flow.rpc'):
+            status = finalize(self.pointer, self.out, self.work/'verdict.json')
+        self.assertEqual(status['status'], 'PARTIAL')
+
+    def test_primary_is_an_index_hint_and_does_not_hide_sibling_operations(self):
+        self.publish_example()
+        text = (self.out/'subsystems/gc.md').read_text()
+        self.assertNotIn('#define', text)
+        self.assertNotIn('C-фрагмент раздела', text)
+        self.assertNotIn('uintptr_t)(ptr)', text)
+        self.assertEqual(text.count('```c\n'), 2)
+        for item in (self.value, self.cursor):
+            self.assertIn(f"(#{item['id']})", text)
+            self.assertEqual(text.count(f"### {item['id']}\n"), 1)
+            for value in (item['title'], item['ordering'], item['guard'], item['example']['expected']):
+                self.assertIn(value, text)
+        self.assertIn('mem8[p] = inc(mem8[p]);', text)
+        self.assertIn('Returns the incremented low byte.', text)
+        self.assertIn(f'[ASM](../evidence/{self.asm})', text)
+        self.assertIn('[Сборка мусора](subsystems/gc.md#операции) | 2', (self.out/'README.md').read_text())
+        self.assertIn('#define', read_json(self.out/'mechanisms.json')['mechanisms'][1]['logic'])
+        self.assertTrue(validate(self.out)['ok'])
+
+    @unittest.skipUnless(os.getenv('ATLAS_TEST_EXPLORER'), 'optional browser check with a packed fixture')
+    def test_offline_browser(self):
+        self.publish_example()
+        names = self.out.with_name('names.json')
+        write_json(names, {'operations': {'gc.mechanism.advance_cursor': {'p': 'cursor', 'inc': 'advance_byte'}}})
+        readable = self.out.with_name('readable')
+        refresh_dossier(self.out, readable, names=names)
+        script = Path(__file__).resolve().parents[1] / 'corpus/check_explorer.cjs'
+        subprocess.run(['node', script, os.environ['ATLAS_TEST_EXPLORER'], readable], check=True, timeout=100)
+
+    def test_offline_refresh_keeps_the_review_and_is_reproducible_without_the_image(self):
+        # Simulate the former one-fragment publication with no extra source files.
+        with patch('atlas_re.dossier.reading.stage_reading'):
+            self.publish_example()
+        self.assertFalse((self.out/'reading.json').exists())
+        self.binary.unlink()
+        self.work.rename(self.work.with_name('offline'))
+        self.pointer.unlink()
+        original = {p.relative_to(self.out): sha(p) for p in self.out.rglob('*') if p.is_file()}
+        key = 'gc.mechanism.advance_cursor'
+        mapping = self.out.with_name('names.json')
+        write_json(mapping, {'operations':{key:{'p':'cursor', 'inc':'advance_byte'}},
+                             'calls':{key:{'inc':'Adds one to the cursor and keeps its low byte.'}}})
+        refreshed = self.out.with_name('updated')
+        result = refresh_dossier(self.out, refreshed, names=mapping)
+        self.assertEqual(result['operations'], 2)
+        self.assertEqual(original, {p.relative_to(self.out):sha(p) for p in self.out.rglob('*') if p.is_file()})
+        self.assertEqual(sha(self.out/'mechanisms.json'), sha(refreshed/'mechanisms.json'))
+        before, after = [read_json(p/'simulator.json') for p in (self.out, refreshed)]
+        for index in (before, after):
+            del index['sha256']
+        self.assertEqual(before, after)
+        chapter = refreshed/'subsystems/gc.md'
+        self.assertIn('mem8[cursor] = advance_byte(mem8[cursor]);', chapter.read_text())
+        self.assertIn('Adds one to the cursor', chapter.read_text())
+        for source, names, tag in [(refreshed,None,'again'), (self.out,refreshed/'reading.json','from-original')]:
+            target = refreshed.with_name(tag)
+            refresh_dossier(source, target, names=names)
+            self.assertEqual(sha(refreshed/'simulator.json'), sha(target/'simulator.json'))
+        chapter.write_text(chapter.read_text().replace('advance_byte(', 'fabricated('))
+        write_json(refreshed/'simulator.json', simulator_index(refreshed))
+        with self.assertRaisesRegex(ValueError, 'Markdown differs'):
+            validate(refreshed)
+
+    def test_refresh_rejects_names_for_a_different_image_or_nonexistent_fields(self):
+        self.publish_example()
+        path = self.out.with_name('names.json')
+        dest = self.out.with_name('updated')
+        for mapping in (None, {'source_sha256':'0'*64, 'names':{}},
+                        {'addresses':{'0x1234':'absent'}}, {'operations':{'wrong.claim':{}}}):
+            write_json(path, mapping)
+            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+                refresh_dossier(self.out, dest, names=path)
+            self.assertFalse(dest.exists())
+        self.assertTrue(validate(self.out)['ok'])
 
     def test_independent_lifecycle_and_portable_examples(self):
         frozen = self.freeze()
