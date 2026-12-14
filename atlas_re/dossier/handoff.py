@@ -91,15 +91,20 @@ def simulator_index(root, *, evidence_hashes=None):
         if primary:
             sections[-1]['primary_mechanism'] = key + '.mechanism.' + primary
     if not status.startswith('BLOCKED:') and status != 'STATIC_ONLY':
+        from .reading import source_pages
+        pages = source_pages(root)
         for name in SUBSYSTEMS:
-            path=f'subsystems/{name}.md';text=(root/path).read_text(encoding='utf-8')
+            path = f'subsystems/{name}.md'
+            text = pages[path] if pages else (root/path).read_text(encoding='utf-8')
             tag,_,scope=text.splitlines()[0].removeprefix('**Статус:** ').partition(' — ')
             add(name,tag,scope,text,path)
-        other=(root/'other.md').read_text(encoding='utf-8'); scope=other.splitlines()[0].partition(' — ')[2]
+        other = pages['other.md'] if pages else (root/'other.md').read_text(encoding='utf-8')
+        scope = other.splitlines()[0].partition(' — ')[2]
         for m in re.finditer(r'^## ([^\n]+) \(`(\w+)`\)\n(.*?)(?=^## |\Z)',other,re.S|re.M):
             tag=re.search(r'\*\*Статус:\*\* (\w+)',m[3])[1]
             add('other.'+m[2],tag,scope,m[3],'other.md')
     files = sorted([*root.glob('*.md'), *root.glob('*.yaml'), root/'structs.h', *root.glob('mechanisms.json'),
+                    *root.glob('reading.json'),
                     *root.glob('provenance.json'), *root.glob('experiments.json'), *root.glob('catalog/*'),
                     *root.glob('traces.json'), *root.glob('replay/*'),
                     *(root/'subsystems').glob('*.md'), *(root/'evidence').glob('*')])

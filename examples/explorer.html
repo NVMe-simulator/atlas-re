@@ -251,18 +251,47 @@ function directory(fileList) {
   check(files.has("simulator.json"), "Выберите папку, в которой непосредственно лежит simulator.json.");
   return files;
 }
-async function readText(d, path) {
+async function verifyHash(buffer, expected, path) {
+  check(crypto.subtle, "В браузере нет поддержки SHA-256 для локальных файлов.");
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
+  const actual = Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
+  check(actual === expected, "Не совпадает SHA-256 файла "+path);
+}
+async function readBytes(d, path) {
   const file = d.files.get(path);
   check(file, "В папке отсутствует "+path);
   check(file.size <= 128*1024*1024, "Файл больше 128 МиБ. Используйте CLI для просмотра "+path);
   const buffer = await file.arrayBuffer();
   if (path !== "simulator.json") {
-    check(crypto.subtle, "В браузере нет поддержки SHA-256 для локальных файлов.");
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
-    const actual = Array.from(hash, b => b.toString(16).padStart(2, "0")).join("");
-    check(Object.hasOwn(d.index.sha256, path) && actual === d.index.sha256[path], "Не совпадает SHA-256 файла "+path);
+    check(Object.hasOwn(d.index.sha256, path), "Файл вне индекса "+path);
+    await verifyHash(buffer, d.index.sha256[path], path);
   }
-  return new TextDecoder("utf-8", {fatal:true}).decode(buffer);
+  return buffer;
+}
+const catalogPath = "catalog/listings.json.gz";
+async function decompressCatalog(d) {
+  const buffer = await readBytes(d, catalogPath);
+  check(typeof DecompressionStream === "function", "Для сжатого каталога обновите браузер или примените refresh --unpack.");
+  const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of stream) {
+    bytes += chunk.length;
+    check(bytes <= 64 * 1024 * 1024, "Превышен размер каталога.");
+    chunks.push(chunk);
+  }
+  return JSON.parse(await new Blob(chunks).text());
+}
+async function readText(d, path) {
+  if (path.startsWith("catalog/") && !d.files.has(path) && d.files.has(catalogPath)) {
+    const name = path.slice("catalog/".length);
+    const files = await (d.catalog ??= decompressCatalog(d));
+    check(Object.hasOwn(files, name) && typeof files[name] === "string" &&
+          d.listings[name]?.directory === "catalog", "В архиве отсутствует "+path);
+    await verifyHash(new TextEncoder().encode(files[name]), d.listings[name].sha256, path);
+    return files[name];
+  }
+  return new TextDecoder("utf-8", {fatal:true}).decode(await readBytes(d, path));
 }
 async function json(d, path) {
   const raw = await readText(d, path);
@@ -280,6 +309,30 @@ async function json(d, path) {
     throw e;
   }
 }
+// Reuse the checked chapter text. Never execute a fragment or render Markdown as HTML.
+async function loadPseudocode(d) {
+  const views = new Map();
+  if (!Object.hasOwn(d.index.sha256, "reading.json")) return views;
+  for (const chapter of new Set(d.claims.map(c=>c.subsystem))) {
+    const path = chapter === "other" ? "other.md" : "subsystems/"+chapter+".md";
+    const page = await readText(d, path);
+    for (const section of page.split(/^### /m).slice(1)) {
+      const id = /^(\w+)\n/.exec(section)?.[1];
+      const body = /^```c\n([\s\S]*?)^```$/m.exec(section)?.[1];
+      if (!id || !body) continue;
+      const calls = [];
+      for (const line of section.split("\n")) {
+        const row = /^\| `(\w+)`(?: \(в C `\w+`\))? \| (.+?) \| (\[ASM\]\(.+) \|$/.exec(line);
+        if (!row) continue;
+        const refs = Array.from(row[3].matchAll(/\[ASM\]\((?:\.\.\/)?(evidence\/\w+\.asm#L[\dL-]+)\)/g), m=>m[1]);
+        calls.push([row[1],row[2].replaceAll("\\|","|").replaceAll("&lt;","<")
+          .replaceAll("&gt;",">").replaceAll("&amp;","&"),refs]);
+      }
+      views.set(chapter+".mechanism."+id, {body:body.trim(),calls});
+    }
+  }
+  return views;
+}
 async function load(fileList) {
   const d = {files:directory(fileList)};
   const x = d.index = await json(d, "simulator.json");
@@ -295,6 +348,7 @@ async function load(fileList) {
   d.claims = doc ? doc.mechanisms : [];
   check(Array.isArray(d.claims) && JSON.stringify(x.mechanism_ids ?? []) ===
         JSON.stringify(d.claims.map(c => c.claim_id)), "Индекс механизмов расходится с файлом данных.");
+  d.views = await loadPseudocode(d);
   d.cited = new Map();
   for (const c of d.claims) {
     for (const p of c.proofs ?? []) {
@@ -338,6 +392,7 @@ async function load(fileList) {
   d.functions = [];
   if (x.provenance && Object.keys(x.modules).length) {
     const source = await json(d, x.provenance);
+    d.listings = source.evidence;
     check(source.source_sha256 === x.source_sha256, "provenance.json относится к другому источнику.");
     const files = new Map();
     for (const [file, info] of Object.entries(source.evidence)) {
@@ -461,7 +516,20 @@ function claimRow(c) {
       body.append(wrap("stack", field("Пример",given), field("Ожидаемый результат",expected),
                        field("Что отличает этот случай",distinguishes)));
     }
-    body.append(wrap("",el("h3","","Локальная логика"),el("pre","",c.logic)));
+    const view = current.views.get(c.claim_id);
+    if (view) {
+      body.append(el("h3","","Псевдокод"),el("pre","pseudocode",view.body));
+      if (view.calls.length) body.append(el("h3","","Внешние вызовы"));
+      for (const [name, behavior, refs] of view.calls) {
+        body.append(wrap("call",code(name),el("p","",behavior),
+          wrap("actions",...refs.map((ref,i)=>fileButton(ref,refs.length===1 ? "ASM вызова" : "ASM "+(i+1))))));
+      }
+      const source = el("details");
+      source.append(el("summary","","Исходный C"),el("pre","",c.logic));
+      body.append(source);
+    } else {
+      body.append(wrap("",el("h3","","Локальная логика"),el("pre","",c.logic)));
+    }
     body.append(el("h3","","Подтверждающие фрагменты"));
     for (const p of c.proofs) {
       const refs = p.evidence.map(ref => fileButton(ref, ref.split("/").pop()));
@@ -766,7 +834,8 @@ function settings(d) {
   const modules = Object.entries(x.modules);
   return {
     claims:{title:"Механизмы", rows:d.claims, render:claimRow,
-            group:c=>c.subsystem, text:c=>JSON.stringify(c)+" "+c.proofs.map(p=>p.module+":"+p.address).join(" ")},
+            group:c=>c.subsystem, text:c=>[JSON.stringify(c),JSON.stringify(d.views.get(c.claim_id)),
+              ...c.proofs.map(p=>p.module+":"+p.address)].join(" ")},
     functions:{title:"Функции", rows:d.functions, render:functionRow, group:f=>f.mid,
                text:f=>[f.key, f.name, f.claims.join(" "), f.files.c, f.files.asm].join(" ")},
     modules:{title:"Модули", rows:modules, render:moduleRow,

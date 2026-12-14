@@ -157,6 +157,11 @@ class PeerTests(unittest.TestCase):
             (root/'catalog'/name).write_text('// callee\n0x1006: 0fb4  push {r0,r1,r2,r3}\n')
             row = dict(archived_peers(root, doc))['m003']['calls'][0]
             self.assertEqual(row['thunk_target_asm'], 'catalog/'+name+'#L2')
+            from atlas_re.dossier.catalog import store_catalog
+            (root/'provenance.json').write_text('{}')
+            store_catalog(root)
+            self.assertFalse((root/'catalog'/name).exists())
+            self.assertEqual(dict(archived_peers(root, doc))['m003']['calls'][0], row)
             thunk.write_text('// thunk\n0x1000: 02e0  b 0x1006\n')
             with self.assertRaisesRegex(ValueError, 'peer thunk'):
                 list(archived_peers(root, doc))

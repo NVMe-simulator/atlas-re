@@ -71,6 +71,48 @@ def copy_result(folder, repo):
     return dict(result, results=str(dest), copied=copied, source_sha256=index['source_sha256'], mode=index['mode'])
 
 
+def refresh_dossier(folder, out, *, names=None, unpack=False):
+    """Rebuild the presentation from a verified snapshot, without opening the source image."""
+    from ..common import canonical, write_json
+    from ..dossier.catalog import PACK, store_catalog
+    from ..dossier.handoff import simulator_index
+    from ..model import require
+    from ..validator import validate
+    from .launcher import _move_result
+
+    require(not folder.is_symlink() and (folder/'simulator.json').is_file(), 'expected an Atlas dossier')
+    require(not out.exists() and not out.is_symlink() and not out.resolve().is_relative_to(folder.resolve()),
+            'choose a new output directory outside the dossier')
+    files = _dossier_files(folder)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='.atlas-refresh-', dir=out.parent) as tmp:
+        target = Path(tmp)/'snapshot'
+        shutil.copytree(folder, target, symlinks=True)
+        require(_dossier_files(target) == files, 'dossier changed while copying')
+        validate(target)
+        before = read_json(target/'simulator.json')
+        require(files == set(before['sha256']) | {'simulator.json'}, 'dossier files differ from simulator.json')
+        require(not names or before['mode'] == 'reviewed', 'symbol names require a reviewed dossier')
+        if before['mode'] == 'reviewed':
+            from ..dossier.reading import stage_reading
+            labels = read_json(names) if names else None
+            require(not names or isinstance(labels, dict), 'expected a JSON object with symbol names')
+            stage_reading(target, labels)
+        if before['mode'] != 'replay_only':
+            store_catalog(target, unpack=unpack)
+            after = simulator_index(target)
+            # Presentation and storage may change, all simulator inputs must survive.
+            def semantic(index):
+                return canonical({k: v for k, v in index.items() if k != 'sha256'})
+            require(semantic(before) == semantic(after), 'refresh changed the machine-readable analysis')
+            write_json(target/'simulator.json', after)
+        result = validate(target)
+        _move_result(target, out)
+    return dict(out=str(out), index=str(out/'simulator.json'), validation=result, mode=before['mode'],
+                source_sha256=before['source_sha256'], operations=len(before.get('mechanism_ids', [])),
+                packed=(out/PACK).is_file())
+
+
 def _snapshot(root, target):
     """Include parser edits, fixtures and harness files. Leave local runs and imports behind."""
     from scripts.sync import generate

@@ -61,7 +61,7 @@ class Inventory:
             mid = file['module']
             key = (mid, int(file['address'], 16))
             relative = file['directory']+'/'+filename
-            content = (folder/relative).read_bytes()
+            content = archive.listing(relative)
             require(digest(content) == file['sha256'], 'listing changed during comparison')
             lines = content.decode('utf-8').splitlines()
             sig = signature(self.banks[mid]['language'], key[1], lines[1:])

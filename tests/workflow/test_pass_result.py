@@ -164,6 +164,23 @@ class PassResultTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changed'):
             writer.call('revision_claim', dict(id=key))
 
+    def test_readability_hints_are_scoped_to_the_operation_and_never_require_guesses(self):
+        worker = Backend.__new__(Backend)
+        worker.active_pass, worker.work, worker.frozen = 'gc', self.work, False
+        item = self.report['mechanisms'][0]
+        item['logic'] = ('// Consume the value. No result visible. | m000_fn_1000.asm#L2-L3\n'
+                         'void call_1234(uint8_t value);\n'
+                         'void submit(void) { call_1234(*(volatile uint8_t *)0x1000); }')
+        data = dict(section='gc', report=self.report)
+        staged = worker.call('stage_report', data)
+        self.assertEqual(staged['status'], 'STAGED', staged)
+        self.assertEqual(staged['reading_hints'], {'gc.mechanism.pick':{'addresses':['0x1000'], 'calls':['call_1234']}})
+        self.assertEqual(read_json(staged['result']), self.report)
+        item['logic'] = '// @state 0x1000 sample\n' + item['logic'].replace('call_1234', 'consume')
+        updated = worker.call('stage_report', data)
+        self.assertEqual(updated['status'], 'STAGED', updated)
+        self.assertNotIn('reading_hints', updated)
+
     def test_writer_hands_off_exact_json_and_lead_accepts_inventory(self):
         worker = Backend.__new__(Backend)
         worker.active_pass, worker.work, worker.frozen = 'inventory', self.work, False

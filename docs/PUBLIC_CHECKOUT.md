@@ -1,6 +1,6 @@
 # Проверка с чистого checkout
 
-Входные прошивки и `.atlas-re/` остаются у исследователя. Для готовых папок из `devices/` используйте [отдельный репозиторий atlas-results](../CONTRIBUTING.md#как-отправить-досье-в-atlas-results). Его наличие не требуется для проверки инструмента. Для проверки поставки достаточно Git, Python 3.12 и 7-Zip. Для реального импорта дополнительно нужны Docker и Compose v2. Агент и физический SSD для этих тестов не требуются. Полный набор команд CI находится в [check.yml](../.github/workflows/check.yml).
+Входные прошивки и `.atlas-re/` остаются у исследователя. Для готовых папок из `devices/` используйте [отдельный репозиторий atlas-results](../CONTRIBUTING.md#как-отправить-досье-в-atlas-results). Его наличие не требуется для проверки инструмента. Для тестов Python установите Git, Python 3.11 или 3.12, 7-Zip, `cpp` и `prlimit`. Для реального импорта дополнительно нужны Docker и Compose v2. Агент и физический SSD для этих тестов не требуются. Полный набор команд CI находится в [check.yml](../.github/workflows/check.yml).
 
 ## Осмотр без Docker
 
@@ -12,7 +12,7 @@ python3 -m venv .venv
 .venv/bin/atlas-re inspect examples/fixture.elf --summary
 ```
 
-Так же работают `extract`, `compare`, `validate` и `batch --inspect-only`. Установка через `pip` копирует код. Чтобы проверить изменения прямо в рабочем дереве, запустите `ATLAS_NATIVE=1 .venv/bin/python run.py inspect examples/fixture.elf --summary`. С тем же префиксом работает `run.py check --quick 'test_decoder_my_family.py'` после создания обработчика. Для импортов Ghidra и специальных внешних обработчиков используйте полное окружение Atlas. Явный выбор `ATLAS_IMAGE` или `ATLAS_NATIVE=0` сохраняет запуск через Docker.
+Так же работают `extract`, `compare`, `validate`, `refresh` и `batch --inspect-only`. Установка через `pip` копирует код. Чтобы проверить изменения прямо в рабочем дереве, запустите `ATLAS_NATIVE=1 .venv/bin/python run.py inspect examples/fixture.elf --summary`. С тем же префиксом работает `run.py check --quick 'test_decoder_my_family.py'` после создания обработчика. Для импортов Ghidra и специальных внешних обработчиков используйте полное окружение Atlas. Явный выбор `ATLAS_IMAGE` или `ATLAS_NATIVE=0` сохраняет запуск через Docker.
 
 ## Запуск с агентом
 
@@ -44,6 +44,8 @@ python3 -m venv .venv
 Для чтения досье доступны [просмотрщик и скрипт Python](../examples/README.md). При наличии экспериментов или локального теста команда `./run.py replay DIR` повторяет измерения. [Сверка с моделью](EXPERIMENTS.md#сверить-свою-модель) передаёт ей только входы.
 
 ## Тесты Python и пример досье
+
+Обновить старое досье [можно без прошивки](../CONTRIBUTING.md#как-обновить-готовое-досье). В нативном окружении для локальных макросов C нужны `cpp` и `prlimit`. Образ Atlas включает обе программы.
 
 ```bash
 python3 -m venv .venv

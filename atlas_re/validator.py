@@ -220,7 +220,7 @@ def validate(folder, export=None, binaries=None, *, check_export=True):
         optional.add('replay')
         directories.add('replay')
     if portable:
-        optional.add('experiments.json')
+        optional.update({'experiments.json', 'reading.json'})
         if 'experiments.json' in actual_top:
             optional.add('traces.json')
     require(base_expected <= actual_top <= base_expected | optional, 'top-level structure mismatch')
@@ -246,9 +246,10 @@ def validate(folder, export=None, binaries=None, *, check_export=True):
     source = re.search(r'^\| SHA-256 \| `([a-f0-9]{64})` \|$', readme, re.M)
     require(source, 'dossier input hash missing')
     require(trusted is not None or not binaries, '--binary requires a trusted --export')
+    packed = None
     if portable:
         manifest = read_json(root / 'provenance.json')
-        validate_provenance(root, manifest, trusted, source[1], blocked)
+        packed = validate_provenance(root, manifest, trusted, source[1], blocked)
         require(static == (manifest.get('static_inventory') is True), 'inventory mode differs from provenance')
         if static:
             _inventory_only(root, manifest)
@@ -267,12 +268,19 @@ def validate(folder, export=None, binaries=None, *, check_export=True):
         for mid, m in trusted['modules'].items():
             verify_geometry(m, layout[mid] if layout is not None else None)
     types = re.findall(r'^} (\w+);$', (root / 'structs.h').read_text(), re.M)
+    sources = {}
+    if 'reading.json' in actual_top:
+        require(portable and not blocked and not static, 'reading.json requires a reviewed dossier')
+        from .dossier.reading import check_pages, source_pages
+        sources = source_pages(root)
     cited = set(); checked_addresses = 0
     if 'mechanisms.json' in actual_top:
         from .dossier.mechanisms import validate_mechanisms
-        cited.update(validate_mechanisms(root, export, types))
+        cited.update(validate_mechanisms(root, export, types, sources))
     for p in docs:
-        text = p.read_text(encoding='utf-8')
+        text = sources.get(p.relative_to(root).as_posix())
+        if text is None:
+            text = p.read_text(encoding='utf-8')
         for phrase in BANNED:
             require(phrase.lower() not in text.lower(), 'style: ' + phrase)
         for match in LINK.finditer(text):
@@ -307,6 +315,8 @@ def validate(folder, export=None, binaries=None, *, check_export=True):
                 require('evidence/' in text, 'unsupported subsystem conclusion')
         elif p.name == 'other.md':
             _validate_other_md(text, export, types, root / 'evidence')
+    if sources:
+        check_pages(root, types)
     header = (root / 'structs.h').read_text()
     verify_structs(header)
     functions_by_name = {}
@@ -366,7 +376,7 @@ def validate(folder, export=None, binaries=None, *, check_export=True):
                 require(f and any(lo <= int(c['address'], 0) < hi for lo, hi in f['ranges']), 'constant must cite its defining function')
     actual = {p.name for p in (root / 'evidence').glob('*')}
     require(actual == cited, 'uncited or missing evidence: ' + str(actual ^ cited))
-    instructions, hashes = verify_archive(root, export, trusted, binaries, cited, portable, check_export)
+    instructions, hashes = verify_archive(root, export, trusted, binaries, cited, portable, check_export, packed)
     if 'simulator.json' in actual_top:
         from .dossier.handoff import simulator_index
         require(canonical(read_json(root/'simulator.json')) == canonical(simulator_index(root, evidence_hashes=hashes)),

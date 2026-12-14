@@ -162,7 +162,9 @@ def verify_peer(manifest, mid):
 
 def _locations(root, manifest, requested):
     """Index only linked instructions. Resolve paths from frozen owners."""
+    from ..dossier.catalog import read_catalog
     from ..dossier.portable import FILE, INSTRUCTION
+    packed = read_catalog(root)
     result = {}
     for name, info in sorted(manifest['evidence'].items()):
         mid = info['module']
@@ -172,7 +174,8 @@ def _locations(root, manifest, requested):
         require(FILE.fullmatch(name) and directory in ('catalog', 'evidence'), 'invalid peer listing')
         entry = int(info['address'], 16)
         path = f'{directory}/{name}'
-        for i, line in enumerate((root/path).read_text(encoding='utf-8').splitlines()[1:], 2):
+        text = packed[name] if directory == 'catalog' and packed else (root/path).read_text(encoding='utf-8')
+        for i, line in enumerate(text.splitlines()[1:], 2):
             ins = INSTRUCTION.fullmatch(line)
             require(ins, 'invalid peer instruction')
             pc = int(ins[1], 16)

@@ -146,6 +146,7 @@ def main(argv=None):
   ./run.py doctor
   ./run.py examples/fixture.elf --out devices/demo --require-code
   ./run.py validate devices/demo
+  ./run.py refresh devices/demo --out devices/demo_updated
   ./run.py validate devices/my_ssd --to-results
   ./run.py lookup devices/demo m000 0x1000 --size 8
   ./run.py check --example
@@ -296,6 +297,11 @@ Use "atlas-re scan --help" for input options. The agent workflow is in SKILL.md.
     replay.add_argument('--test', action='store_true', help='also run the registered model before publishing')
     replay.add_argument('--out', required=True, type=Path)
     replay.add_argument('--base-dossier', type=Path, help='augment a copy of an existing reviewed dossier')
+    refresh = sub.add_parser('refresh', help='rebuild a clean dossier from saved evidence without the firmware or Ghidra')
+    refresh.add_argument('folder', type=Path)
+    refresh.add_argument('--out', required=True, type=Path, help='new, separate output directory')
+    refresh.add_argument('--names', type=Path, help='optional JSON symbol names for the Markdown view')
+    refresh.add_argument('--unpack', action='store_true', help='write individual files for uncited listings')
     v = sub.add_parser('validate', help='check the integrity and schema of a published dossier')
     v.add_argument('folder')
     destination = v.add_mutually_exclusive_group()
@@ -356,7 +362,7 @@ Use "atlas-re scan --help" for input options. The agent workflow is in SKILL.md.
         if os.getenv('ATLAS_NATIVE') != '1' and not ghidra_dir():
             offline = a.command == 'replay' and a.recorded
             standalone = a.command in ('scan', 'batch', 'inspect', 'compare', 'extract', 'export-replay', 'replay') and not offline
-            missing = ((offline or a.command in ('validate', 'lookup', 'decoders', 'check-sectors')) and not getattr(a, 'export_path', None)
+            missing = ((offline or a.command in ('validate', 'refresh', 'lookup', 'decoders', 'check-sectors')) and not getattr(a, 'export_path', None)
                        and any(importlib.util.find_spec(m) is None for m in ('yaml', 'capstone', 'pycparser')))
             if (standalone and not _installed_reader(a)) or missing:
                 from .cli.launcher import run_isolated
@@ -438,6 +444,9 @@ Use "atlas-re scan --help" for input options. The agent workflow is in SKILL.md.
         elif a.command == 'export-replay':
             from .simulation.replay_bundle import export_replay
             result = export_replay(a.source, a.out, a.base_dossier, test=a.test)
+        elif a.command == 'refresh':
+            from .cli.contributor import refresh_dossier
+            result = refresh_dossier(a.folder, a.out, names=a.names, unpack=a.unpack)
         elif a.command == 'validate':
             from .validator import validate
             result = validate(a.folder, read_json(a.export_path) if a.export_path else None)

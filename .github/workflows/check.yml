@@ -1,24 +1,60 @@
-name: Check public checkout
-on: [push, pull_request]
+name: Atlas RE tests
+on: [push, pull_request, merge_group, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y p7zip-full
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y p7zip-full cpp util-linux
       - run: python -m pip install '.[ghidra,replay,test]'
       - run: python scripts/sync.py --check
-      - run: python scripts/check_public_tree.py
+      - name: Check published files and every commit in the pull request
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            python scripts/check_public_tree.py --since "$BASE"
+          else
+            python scripts/check_public_tree.py
+          fi
       - run: python -m unittest discover -s tests
       - run: atlas-re decoders
       - run: atlas-re inspect examples/fixture.elf --summary
       - run: atlas-re validate examples/device_fixture
+      - name: Rebuild a dossier without the source image
+        run: |
+          atlas-re refresh examples/device_fixture --out "$RUNNER_TEMP/packed"
+          test -s "$RUNNER_TEMP/packed/catalog/listings.json.gz"
+          atlas-re validate "$RUNNER_TEMP/packed"
+          atlas-re lookup "$RUNNER_TEMP/packed" m000 0x1000 --size 8
+          atlas-re compare examples/device_fixture "$RUNNER_TEMP/packed" --require-same-code --limit 1
+          atlas-re refresh "$RUNNER_TEMP/packed" --unpack --out "$RUNNER_TEMP/expanded"
+          diff -r examples/device_fixture "$RUNNER_TEMP/expanded"
+      - name: Test the offline viewer with packed listings and a reviewed report
+        if: matrix.python == '3.12'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/viewer" --ignore-scripts --no-audit --no-fund playwright@1.66.0
+          export NODE_PATH="$RUNNER_TEMP/viewer/node_modules"
+          if command -v google-chrome >/dev/null; then
+            ATLAS_CHROMIUM="$(command -v google-chrome)"
+            export ATLAS_CHROMIUM
+          else
+            "$NODE_PATH/.bin/playwright" install chromium --no-shell
+          fi
+          ATLAS_TEST_EXPLORER="$RUNNER_TEMP/packed" PYTHONPATH=tests \
+            python -m unittest dossier.test_mechanisms.MechanismTests.test_offline_browser
       - run: python -I examples/read_dossier.py examples/device_fixture --address m000 0x1000
       - run: python -I examples/maxio-service-window/run.py > /tmp/observed.json
       - run: cmp /tmp/observed.json examples/maxio-service-window/expected.json

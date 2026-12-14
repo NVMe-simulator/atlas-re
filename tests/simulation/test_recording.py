@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from atlas_re.cli.contributor import refresh_dossier
 from atlas_re.common import read_json, write_json
 from atlas_re.simulation.experiments import Code, experiment
 from atlas_re.dossier.handoff import simulator_index
@@ -43,6 +44,21 @@ class TestRecording(unittest.TestCase):
     def capture(self):
         write_json(self.spec, self.doc)
         return experiment(ARM, self.spec, self.folder)
+
+    def test_packed_catalog_preserves_trace_references_and_vectors_without_rerunning(self):
+        self.capture()
+        destination = self.root/'packed'
+        before = recorded(self.folder)
+        self.run.reset_mock()
+        result = refresh_dossier(self.folder, destination)
+        self.assertTrue(result['packed'])
+        after = recorded(destination)
+        self.assertEqual(model_inputs(before), model_inputs(after))
+        self.assertEqual((self.folder/'traces.json').read_bytes(), (destination/'traces.json').read_bytes())
+        index, _ = read_dossier.load(destination)
+        self.assertEqual(read_dossier.trace(destination, index, 'm000', 0x1000, 'mov')['steps'][0]['asm'],
+                         'catalog/m000_fn_1000.asm#L2')
+        self.run.assert_not_called()
 
     def test_round_trip_no_jvm_and_no_answers_in_model_inputs(self):
         result = self.capture()
